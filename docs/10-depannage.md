@@ -39,6 +39,7 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges de la 
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
+| le poêle **ne réagit pas** (alors que le journal dit « Radio : envoyé ») | CC1101 non calibré (corrigé dans ce dépôt : `MCSM0 = 0x14`), ou adresse fausse | vérifier que le firmware est à jour ; chaque trame envoyée ajoute « Radio : envoyé, retard max … µs » au journal (un retard au-delà de 100 µs signale une émission mal cadencée) |
 | le poêle **ne réagit pas** | mauvaise adresse, trop loin, télécommande d'origine en conflit | vérifier l'adresse (chapitre 5), rapprocher la carte, éteindre la télécommande d'origine |
 | le poêle réagit **sans bip** | drapeau d'action de l'utilisateur à 0 | les ordres venant de l'écran doivent bipper ; sinon vérifier `mcz_emission.h` (PROTOCOLE.md, bit `x9`) |
 | le poêle fait autre chose que demandé | tables de contrôle d'une autre télécommande | régénérer vos tables (chapitre 5, §4) |

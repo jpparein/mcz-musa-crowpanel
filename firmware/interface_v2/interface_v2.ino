@@ -1749,6 +1749,7 @@ static void radio_init() {
   if (radio_ok()) {   // frequence du poele : 434,5 MHz
     uint32_t mot = (uint32_t)(434.5 * 65536.0 / 26.0 + 0.5);
     cc_reg(0x0D, (mot >> 16) & 0xFF); cc_reg(0x0E, (mot >> 8) & 0xFF); cc_reg(0x0F, mot & 0xFF);
+    cc_reg(0x18, 0x14);   // MCSM0 : calibration automatique du synthetiseur de frequence (la v1 le faisait ; sans cela l'emission part sur une frequence imprecise)
   }
 }
 
@@ -1822,15 +1823,18 @@ static void cc_patable(const uint8_t *v, int n) {
 // Seul endroit qui emet vraiment. Appele uniquement si EMISSION_AUTORISEE vaut true.
 static void radio_emettre(const uint16_t *d, int n) {
   cc_cmd(0x36);                       // IDLE
+  { uint32_t mot = (uint32_t)(434.5 * 65536.0 / 26.0 + 0.5); cc_reg(0x0D, (mot >> 16) & 0xFF); cc_reg(0x0E, (mot >> 8) & 0xFF); cc_reg(0x0F, mot & 0xFF); }
+  cc_reg(0x18, 0x14);                 // calibration automatique en passant en TX
   cc_reg(0x10, 0xF6); cc_reg(0x11, 0x83); cc_reg(0x12, 0x30);   // debit ~2,4 kbauds, OOK
   cc_reg(0x08, 0x32); cc_reg(0x02, 0x2E); cc_reg(0x22, 0x11);   // mode serie asynchrone, GDO0 = entree, OOK
   const uint8_t pa[8] = {0x00, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}; cc_patable(pa, 8);
   pinMode(R_GDO0, OUTPUT); digitalWrite(R_GDO0, LOW);
   cc_cmd(0x35); delay(3);             // TX, calibration
-  uint32_t debut = micros(), cumul = 0; int niveau = HIGH;
-  for (int i = 0; i < n; i++) { digitalWrite(R_GDO0, niveau); cumul += d[i]; while ((uint32_t)(micros() - debut) < cumul) {} niveau = !niveau; }
+  uint32_t debut = micros(), cumul = 0, retard = 0; int niveau = HIGH;
+  for (int i = 0; i < n; i++) { uint32_t t = (uint32_t)(micros() - debut); if (t > cumul && t - cumul > retard) retard = t - cumul; digitalWrite(R_GDO0, niveau); cumul += d[i]; while ((uint32_t)(micros() - debut) < cumul) {} niveau = !niveau; }
   digitalWrite(R_GDO0, LOW);
   cc_cmd(0x36); pinMode(R_GDO0, INPUT);
+  { const char *q = g_qui; g_qui = "Carte"; journalf(5, "Radio : envoyé, retard max %d µs", (int)retard); g_qui = q; }
 }
 
 static int rd_x[18], rd_y[18];       // etat suppose du poele (bits de la derniere trame)

@@ -8,17 +8,19 @@ Format conseillé : photos **JPEG**, largeur 1600 px environ, bien éclairées, 
 
 | Fichier à créer (dans `docs/photos-carte/` sauf indication) | Contenu | Pour quel chapitre |
 |---|---|---|
-| `06-cablage-termine-dos.jpg` | le dos de la carte avec le CC1101 branché, fils fixés, vu de face | 2 |
-| `07-cablage-cc1101-gros-plan.jpg` | le CC1101 et ses 7 fils, bien lisibles (une étiquette de couleur par fil si possible) | 2 |
-| `08-dht22-branche.jpg` | la sonde DHT22 branchée sur UART1-OUT | 2 |
+| `06-cablage-termine-dos.jpg` (FAIT) | le dos de la carte avec le CC1101 branché, fils fixés, vu de face | 2 |
+| `07-cablage-cc1101-gros-plan.jpg` (FAIT) | le CC1101 et ses 7 fils, bien lisibles (une étiquette de couleur par fil si possible) | 2 |
+| `08-dht22-branche.jpg` (FAIT) | la sonde DHT22 branchée sur UART1-OUT | 2 |
 | `09-multimetre-3v3.jpg` | multimètre sur le trou 5 de J9 (3,3 V), **avant** de brancher le CC1101 | 2 |
-| `10-ecran-poele-auto.jpg` | l'écran allumé, page Poêle en mode AUTO | 8 |
+| `10-ecran-poele-auto.jpg` (FAIT) | l'écran allumé, page Poêle en mode AUTO | 8 |
 | `11-ecran-poele-man.jpg` | idem en MAN (flamme visible) | 8 |
 | `12-ecran-programmes.jpg` | la page Programmes avec un programme créé | 8 |
-| `13-ecran-exterieur.jpg` | la page Extérieur | 8 |
-| `14-ecran-reglages.jpg` | la page Réglages | 8 |
+| `13-ecran-exterieur.jpg` (FAIT) | la page Extérieur | 8 |
+| `14-ecran-reglages.jpg` (FAIT) | la page Réglages | 8 |
 | `15-ecran-wifi-portail.jpg` | l'écran qui explique la connexion au Wi-Fi « MCZ-Poele » | 6 |
 | `16-installation-complete.jpg` | la carte, le poêle et la télécommande d'origine dans la même pièce (vue d'ensemble) | 0 ou 7 |
+
+Autres photos déjà ajoutées : `23-tableau-broches-j9-j11.jpg`, `24-profil-fils-dupont.jpg` (photos-carte/), `25-ecran-accueil.jpg` (photos-ecran/). Les écrans sont dans `docs/photos-ecran/`.
 
 ## Utiles
 

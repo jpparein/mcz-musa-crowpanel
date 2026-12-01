@@ -6,7 +6,7 @@ Ce dépôt est un **tutoriel complet, de zéro** : il part de la télécommande 
 
 | Écran de la carte | Application sur téléphone | Onglet Extérieur |
 |---|---|---|
-| *(photo à venir : [docs/PHOTOS-A-FAIRE.md](docs/PHOTOS-A-FAIRE.md))* | <img src="docs/photos-web/poele-telephone-sombre.png" width="230" alt="Application, onglet Poêle"> | <img src="docs/photos-web/exterieur-telephone-clair.png" width="230" alt="Onglet Extérieur"> |
+| <img src="docs/photos-ecran/25-ecran-accueil.jpg" width="330" alt="Écran de la carte, page Accueil"> | <img src="docs/photos-web/poele-telephone-sombre.png" width="230" alt="Application, onglet Poêle"> | <img src="docs/photos-web/exterieur-telephone-clair.png" width="230" alt="Onglet Extérieur"> |
 
 ## Ce que ça fait
 
@@ -16,6 +16,7 @@ Ce dépôt est un **tutoriel complet, de zéro** : il part de la télécommande 
 - **Application web** servie par la carte (téléphone, tablette, PC), thème clair et sombre, aide intégrée, journal des actions avec *qui* a fait quoi.
 - **Écran qui s'éteint la nuit** (un toucher le rallume), luminosité jusqu'à 1 %.
 - Mise à jour du firmware **par Wi-Fi** (OTA), chien de garde, reprise automatique du Wi-Fi.
+- **Courbe de température** (6 h, 24 h, 7 jours) sur l'écran et sur le web, humidité de la sonde, **sauvegarde et restauration** des réglages depuis le web.
 - Onglet **Extérieur** (météo, air, UV, prévisions) si vous avez une API compatible (facultatif).
 
 Le **protocole radio** de ces poêles n'était documenté nulle part : il est décrit en détail dans [docs/PROTOCOLE.md](docs/PROTOCOLE.md).
@@ -35,6 +36,7 @@ Le **protocole radio** de ces poêles n'était documenté nulle part : il est d�
 | 8 | [Utiliser au quotidien](docs/08-utilisation.md) | écran, application web, programmes, mises à jour |
 | 9 | [Pour aller plus loin](docs/09-aller-plus-loin.md) | météo, sauvegarde, modifier l'interface |
 | 10 | [Dépannage](docs/10-depannage.md) | quand ça ne marche pas |
+| 11 | [Les fonctions du logiciel](docs/11-fonctions-logicielles.md) | comprendre le firmware en détail : radio, thermostat, programmes, journal, courbe, API web, mémoire |
 
 Pour la théorie de la méthode : [docs/PROTOCOLE.md](docs/PROTOCOLE.md) (les trames) et [docs/PIEGES.md](docs/PIEGES.md) (les erreurs de la première version, toujours valables côté radio).
 
@@ -62,7 +64,11 @@ Un poêle est un appareil de chauffage. Faites chaque premier essai **en étant 
 
 ## Comment ce projet a été fait
 
-Le décodage des trames et le code ont été réalisés par Jean-Philippe PAREIN **avec l'aide de Claude Code** (assistant d'IA d'Anthropic). Les captures, les essais sur le poêle et toutes les validations en réel sont de l'auteur, sur son propre matériel. La première version (ESP32 classique + Raspberry Pi) reste disponible dans le dépôt [mcz-musa-esp32-telecommande](https://github.com/jpparein/mcz-musa-esp32-telecommande).
+Ce projet est celui de **Jean-Philippe PAREIN** : le matériel, le choix des fonctions, l'architecture, les captures radio, les essais sur le poêle et **toutes les validations en réel** sont de lui, sur son propre matériel.
+
+Pour aller plus vite, l'auteur s'est fait aider par **Claude Code** (l'assistant d'IA d'Anthropic) à qui il a **délégué certaines tâches** : écriture et mise au point de morceaux de code, scripts d'analyse des trames, rédaction et mise en page de la documentation, captures d'écran. L'auteur a dirigé le travail, relu et testé chaque étape ; rien n'a été mis en service sur le poêle sans son essai en personne.
+
+La première version (ESP32 classique + Raspberry Pi) reste disponible dans le dépôt [mcz-musa-esp32-telecommande](https://github.com/jpparein/mcz-musa-esp32-telecommande).
 
 ## Licences
 

@@ -67,3 +67,5 @@ Le programme `interface_v2.ino` dessine l'écran avec LVGL 8 (polices avec accen
 Si vous réussissez (ou échouez) avec un autre modèle de poêle ou une autre génération de télécommande, ouvrez une *issue* sur le dépôt avec : modèle du poêle, modèle de la télécommande, résultat du test de linéarité (`lin.py`), et ce qui a marché ou non. C'est précieux.
 
 Suite : [10. Dépannage](10-depannage.md)
+
+Le détail de chaque fonction du firmware : [11. Les fonctions du logiciel](11-fonctions-logicielles.md).

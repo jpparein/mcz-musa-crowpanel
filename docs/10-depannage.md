@@ -66,3 +66,5 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges de la 
 ## Première utilisation de `capture_trames`
 
 Cet outil compile pour la CrowPanel et reprend le réglage radio du firmware complet (qui a été validé en réel), mais son **premier essai réel avec la carte reste à confirmer** par la première personne qui suit ce tuto. S'il y a un souci, ouvrez une *issue* avec la sortie du moniteur série : les registres du CC1101 sont dans la fonction `config_reception()` de `capture_trames.ino` (ce sont ceux de la première version, validés en réel).
+
+Pour comprendre le fonctionnement interne : [11. Les fonctions du logiciel](11-fonctions-logicielles.md).

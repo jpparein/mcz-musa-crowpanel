@@ -15,6 +15,8 @@
 #include <esp_http_server.h>
 #include <esp_task_wdt.h>
 #include <lwip/sockets.h>
+#define CPT 240   // points maximum d'une courbe de temperature
+struct CSerie { float p[CPT], e[CPT], c[CPT]; uint16_t np[CPT], ne[CPT], nc[CPT]; int n; uint32_t t0; int dur; };
 // 1 : pilote d'ecran d'Espressif avec tampon intermediaire (anti-scintillement) ; 0 : ancien pilote LovyanGFX
 #define PILOTE_ESP_LCD 1
 #if PILOTE_ESP_LCD
@@ -24,7 +26,7 @@
 #include "secrets.h"
 #ifndef METEO_URL
 #define METEO_URL ""   // adresse de l'API meteo (voir secrets.example.h) ; vide = pas de meteo
-#endif    // mot de passe OTA (non publie, voir secrets.example.h)
+#endif
 #include "mcz_decode.h"     // calcul des trames du poele (repris tel quel de la v1)
 #include "mcz_emission.h"
 #include "mcz_autotest.h"
@@ -67,7 +69,7 @@ struct Etat {
 // Sonde de temperature de la piece. Pas encore cablee : aucune mesure, donc rien n'est affiche (jamais de chiffre fictif).
 // Quand elle existera, elle met sonde_ok a true, sonde_temp a la mesure et sonde_quand a millis().
 // Une mesure de plus de 10 min est consideree perdue : l'ecran affiche "--.-" et le thermostat n'envoie plus rien.
-static bool sonde_ok = false; static float sonde_temp = 0; static uint32_t sonde_quand = 0;
+static bool sonde_ok = false; static float sonde_temp = 0, sonde_hum = 0; static uint32_t sonde_quand = 0;   // sonde_hum : humidite de la piece (meme sonde)
 static bool sonde_valide() { return sonde_ok && millis() - sonde_quand < 600000UL; }
 
 // ---------- affichage / tactile ----------
@@ -229,6 +231,12 @@ static void journal(uint8_t ic, const char *txt) {
   taskEXIT_CRITICAL(&jmux);
   jsale = millis() | 1;   // ecriture flash differee : elle fait scintiller l'ecran
 }
+// filtre de l'historique : 0 principal (marche, mode, sleep/no air), 1 reglages (flamme, ventilos, consigne), 2 auto/radio (programmes, divers), 3 tout
+static bool jgroupe_ok(uint8_t ic, int g) {
+  if (g >= 3) return true;
+  int k = (ic == 0 || ic == 6 || ic == 4) ? 0 : (ic >= 1 && ic <= 3) ? 1 : 2;
+  return k == g;
+}
 static void journalf(uint8_t ic, const char *fmt, int a, int b = 0) {
   char t[44]; snprintf(t, sizeof t, fmt, a, b); journal(ic, t);
 }
@@ -266,6 +274,15 @@ static void style_slider(lv_obj_t *s, bool actif = true) {
 static lv_obj_t *lb_heure[5], *lb_temp[2], *lb_cons[3], *lb_ext[3], *lb_flnum, *lb_vv[3];
 static lv_obj_t *sl_cons, *sl_vent[3], *pill_auto[3], *barre[5], *mat_mode, *sw_noair, *sw_sleep;
 static void ouvrir_hist(lv_event_t *);
+static void remplir_hist();
+static void ouvrir_courbe(lv_event_t *);
+static lv_obj_t *bouton_courbe(lv_obj_t *p, int x, int y) {
+  lv_obj_t *b = tuile(p, x, y, 96, 34); lv_obj_set_style_radius(b, 17, 0);
+  lv_obj_add_event_cb(b, ouvrir_courbe, LV_EVENT_CLICKED, NULL);
+  lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, "Courbe"); lv_obj_set_style_text_font(l, &f_txt16, 0);
+  lv_obj_set_style_text_color(l, OR, 0); lv_obj_center(l);
+  return b;
+}
 static void ouvrir_sleep(lv_event_t *);
 static void ouvrir_veille(lv_event_t *);
 static void ouvrir_noir(lv_event_t *);
@@ -315,6 +332,10 @@ static void rafraichir() {
     lv_slider_set_value(sl_vent[i], noair ? 0 : E.vent[i], LV_ANIM_OFF);
     { static int ls[3] = {-1, -1, -1}; int k = (!a && !noair) ? 1 : 0; if (ls[i] != k) { ls[i] = k; style_slider(sl_vent[i], k); } }
     bgc(sl_vent[i], (a || noair) ? MU : ACC, LV_PART_INDICATOR);
+    // en auto : plus de curseur ni de remplissage, piste grisee (le niveau manuel est garde pour le retour)
+    lv_obj_set_style_bg_opa(sl_vent[i], a ? LV_OPA_TRANSP : LV_OPA_COVER, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_opa(sl_vent[i], a ? LV_OPA_TRANSP : LV_OPA_COVER, LV_PART_KNOB);
+    lv_obj_set_style_bg_color(sl_vent[i], a ? lv_color_mix(MU, TR, 60) : TR, LV_PART_MAIN);
     if (noair) { lv_obj_add_state(sl_vent[i], LV_STATE_DISABLED); lv_obj_add_state(pill_auto[i], LV_STATE_DISABLED); }
     else { lv_obj_clear_state(sl_vent[i], LV_STATE_DISABLED); lv_obj_clear_state(pill_auto[i], LV_STATE_DISABLED); }
     bgc(pill_auto[i], a ? ACC : SF, 0);
@@ -503,14 +524,14 @@ static esp_err_t web_page(httpd_req_t *r) {
 }
 static esp_err_t web_etat(httpd_req_t *r) {
   static const char *NM[3] = {"MAN", "AUTO", "ECO"};
-  char j[520], tstr[16] = "null", astr[16] = "null";
-  if (sonde_valide()) { snprintf(tstr, sizeof tstr, "%.1f", sonde_temp); snprintf(astr, sizeof astr, "%lu", (unsigned long)((millis() - sonde_quand) / 1000)); }
+  char j[560], tstr[16] = "null", astr[16] = "null", hstr[16] = "null";
+  if (sonde_valide()) { snprintf(hstr, sizeof hstr, "%.0f", sonde_hum); snprintf(tstr, sizeof tstr, "%.1f", sonde_temp); snprintf(astr, sizeof astr, "%lu", (unsigned long)((millis() - sonde_quand) / 1000)); }
   snprintf(j, sizeof j,
     "{\"poele\":\"%s\",\"mode\":\"%s\",\"flamme\":%d,\"vent1\":%d,\"vent2\":%d,\"vent3\":%d,\"nuit\":%s,\"nuit_sauve\":null,"
-    "\"esp_connecte\":true,\"temperature\":%s,\"mesure_age\":%s,\"commandes\":[],\"programmes\":[],\"minuteurs\":[],\"sleep\":{\"actif\":%s,\"h\":%d,\"m\":%d},\"maintenant\":%lu}",
+    "\"esp_connecte\":true,\"temperature\":%s,\"humidite\":%s,\"mesure_age\":%s,\"commandes\":[],\"programmes\":[],\"minuteurs\":[],\"sleep\":{\"actif\":%s,\"h\":%d,\"m\":%d},\"maintenant\":%lu}",
     E.marche ? "allume" : "eteint", NM[E.mode % 3], E.flamme,
     E.vauto[0] ? 6 : E.vent[0], E.vauto[1] ? 6 : E.vent[1], E.vauto[2] ? 6 : E.vent[2],
-    E.noair ? "true" : "false", tstr, astr, E.sleep_ ? "true" : "false", E.sleep_h, E.sleep_m, (unsigned long)time(nullptr));
+    E.noair ? "true" : "false", tstr, hstr, astr, E.sleep_ ? "true" : "false", E.sleep_h, E.sleep_m, (unsigned long)time(nullptr));
   return web_json(r, j);
 }
 static esp_err_t web_reglages(httpd_req_t *r) {
@@ -570,19 +591,99 @@ static esp_err_t web_journal(httpd_req_t *r) {
   httpd_resp_set_type(r, "application/json"); httpd_resp_set_hdr(r, "Cache-Control", "no-store");
   httpd_resp_send_chunk(r, "[", 1);
   taskENTER_CRITICAL(&jmux); int total = jnb; taskEXIT_CRITICAL(&jmux);
-  int dep = total > 100 ? total - 100 : 0; bool prem = true;
-  for (int k = total - 1; k >= dep; k--) {
+  int g = 3;   // filtre : 0 principal, 1 reglages, 2 auto/radio, 3 tout
+  { char q[32], vq[8]; if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK && httpd_query_key_value(q, "g", vq, sizeof vq) == ESP_OK) g = atoi(vq); }
+  bool prem = true; int envoyes = 0;
+  for (int k = total - 1; k >= 0 && envoyes < 100; k--) {
     Evt v; bool ok;   // une ligne a la fois, copiee sous verrou
     taskENTER_CRITICAL(&jmux); ok = k < jnb; if (ok) v = JR[k]; taskEXIT_CRITICAL(&jmux);
-    if (!ok) continue;
+    if (!ok || !jgroupe_ok(v.ic, g)) continue;
+    envoyes++;
     char e1[48], e2[16], l[140]; jesc(v.txt, e1, sizeof e1); jesc(v.qui, e2, sizeof e2);
     int n = snprintf(l, sizeof l, "%s[%lu,%d,\"%s\",\"%s\"]", prem ? "" : ",", (unsigned long)v.t, v.ic, e1, e2);
     httpd_resp_send_chunk(r, l, n); prem = false;
   }
   httpd_resp_send_chunk(r, "]", 1); httpd_resp_send_chunk(r, nullptr, 0); return ESP_OK;
 }
+// ---------- courbe de temperature : une mesure toutes les 5 min, 7 jours gardes en memoire (perdus au redemarrage) ----------
+struct Pt { uint32_t t; int16_t p, e; uint8_t c; };   // heure, piece x10, exterieur x10 (-32768 = inconnu), consigne x2 (0 = aucune)
+#define CMAX 2016
+static Pt *CR = nullptr; static int cnb = 0;          // CR[0] est le plus ancien ; tableau en PSRAM (la memoire interne est comptee)
+static portMUX_TYPE cmux = portMUX_INITIALIZER_UNLOCKED;
+static bool courbe_alloc() {
+  if (!CR) CR = (Pt *)heap_caps_calloc(CMAX, sizeof(Pt), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  return CR != nullptr;
+}
+// sauvegarde en flash (toutes les 2 h et avant un redemarrage) pour garder la courbe
+static void courbe_sauve() {
+  if (!CR || cnb == 0) return;
+  File f = LittleFS.open("/courbe.bin", "w"); if (!f) return;
+  uint32_t m = 0x43525631, n = cnb; f.write((uint8_t *)&m, 4); f.write((uint8_t *)&n, 4);
+  f.write((uint8_t *)CR, n * sizeof(Pt)); f.close();
+}
+static void courbe_charge() {
+  File f = LittleFS.open("/courbe.bin", "r"); if (!f) return;
+  uint32_t m = 0, n = 0; f.read((uint8_t *)&m, 4); f.read((uint8_t *)&n, 4);
+  if (m == 0x43525631 && n > 0 && n <= CMAX && courbe_alloc() && f.read((uint8_t *)CR, n * sizeof(Pt)) == n * sizeof(Pt)) cnb = n;
+  f.close();
+}
+static bool courbe_ajoute(time_t now) {
+  int16_t p = sonde_valide() ? (int16_t)lroundf(sonde_temp * 10) : (int16_t)-32768;
+  int16_t e = (M.ok && millis() - M.t < 900000UL) ? (int16_t)lroundf(M.temp * 10) : (int16_t)-32768;
+  if (p == -32768 && e == -32768) return false;
+  if (!courbe_alloc()) return false;
+  Pt q = {(uint32_t)now, p, e, (uint8_t)((E.marche && E.mode != 0) ? E.consigne2 : 0)};
+  taskENTER_CRITICAL(&cmux);
+  if (cnb == CMAX) { memmove(CR, CR + 1, (CMAX - 1) * sizeof(Pt)); cnb = CMAX - 1; }
+  CR[cnb++] = q;
+  taskEXIT_CRITICAL(&cmux);
+  return true;
+}
+// moyenne par tranche de temps sur les 'heures' dernieres heures ; NAN = pas de mesure
+static void courbe_serie(CSerie *S, int heures) {
+  time_t now = time(nullptr); S->dur = heures * 3600; S->t0 = (uint32_t)now - S->dur;
+  S->n = S->dur / 300 < CPT ? S->dur / 300 : CPT;
+  for (int i = 0; i < CPT; i++) { S->p[i] = S->e[i] = S->c[i] = 0; S->np[i] = S->ne[i] = S->nc[i] = 0; }
+  taskENTER_CRITICAL(&cmux);
+  for (int k = 0; CR && k < cnb; k++) {
+    if (CR[k].t < S->t0 || CR[k].t > (uint32_t)now) continue;
+    int i = (int)((uint64_t)(CR[k].t - S->t0) * S->n / S->dur); if (i >= S->n) i = S->n - 1;
+    if (CR[k].p != -32768) { S->p[i] += CR[k].p; S->np[i]++; }
+    if (CR[k].e != -32768) { S->e[i] += CR[k].e; S->ne[i]++; }
+    if (CR[k].c) { S->c[i] += CR[k].c; S->nc[i]++; }
+  }
+  taskEXIT_CRITICAL(&cmux);
+  for (int i = 0; i < S->n; i++) {
+    S->p[i] = S->np[i] ? S->p[i] / S->np[i] / 10.0f : NAN;
+    S->e[i] = S->ne[i] ? S->e[i] / S->ne[i] / 10.0f : NAN;
+    S->c[i] = S->nc[i] ? S->c[i] / S->nc[i] / 2.0f : NAN;
+  }
+}
+static void json_serie(httpd_req_t *r, const char *nom, const float *v, int n) {
+  char b[200]; int k = snprintf(b, sizeof b, ",\"%s\":[", nom); httpd_resp_send_chunk(r, b, k); k = 0;
+  for (int i = 0; i < n; i++) {
+    if (isnan(v[i])) k += snprintf(b + k, sizeof b - k, "%snull", i ? "," : ""); else k += snprintf(b + k, sizeof b - k, "%s%.1f", i ? "," : "", v[i]);
+    if (k > 150 || i == n - 1) { httpd_resp_send_chunk(r, b, k); k = 0; }
+  }
+  httpd_resp_send_chunk(r, "]", 1);
+}
+static esp_err_t web_courbe(httpd_req_t *r) {
+  int h = 24;
+  { char q[32], vq[8]; if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK && httpd_query_key_value(q, "h", vq, sizeof vq) == ESP_OK) h = atoi(vq); }
+  if (h != 6 && h != 24 && h != 168) h = 24;
+  CSerie *S = (CSerie *)heap_caps_malloc(sizeof(CSerie), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!S) { httpd_resp_send_500(r); return ESP_FAIL; }
+  courbe_serie(S, h);
+  httpd_resp_set_type(r, "application/json"); httpd_resp_set_hdr(r, "Cache-Control", "no-store");
+  char d[80]; int k = snprintf(d, sizeof d, "{\"t0\":%lu,\"dur\":%d,\"n\":%d", (unsigned long)S->t0, S->dur, S->n); httpd_resp_send_chunk(r, d, k);
+  json_serie(r, "p", S->p, S->n); json_serie(r, "e", S->e, S->n); json_serie(r, "c", S->c, S->n);
+  httpd_resp_send_chunk(r, "}", 1); httpd_resp_send_chunk(r, nullptr, 0);
+  heap_caps_free(S); return ESP_OK;
+}
 static esp_err_t web_reboot(httpd_req_t *r) { return web_ordre(r, "reboot"); }
 static uint32_t reboot_a = 0;   // redemarrage demande (la reponse part avant)
+static esp_err_t web_sauvegarde(httpd_req_t *r);   // definis apres la liste des programmes
+static esp_err_t web_restaurer(httpd_req_t *r);
 
 // onglet Exterieur : donnees de la station et previsions, deja recuperees par la carte pour l'ecran
 static const char *lib_code(int c);
@@ -643,6 +744,9 @@ static void web_demarrer() {
     {"/api/exterieur", HTTP_GET, web_ext_get, nullptr},
     {"/api/info", HTTP_GET, web_info, nullptr},
     {"/api/journal", HTTP_GET, web_journal, nullptr},
+    {"/api/courbe", HTTP_GET, web_courbe, nullptr},
+    {"/api/sauvegarde", HTTP_GET, web_sauvegarde, nullptr},
+    {"/api/restaurer", HTTP_POST, web_restaurer, nullptr},
     {"/api/redemarrer", HTTP_POST, web_reboot, nullptr}};
   for (const auto &x : u) httpd_register_uri_handler(web, &x);
   Serial.printf("WEB demarre, RAM interne libre %u octets\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
@@ -755,6 +859,7 @@ static bool connecter(const char *s, const char *p) {
     static bool ota_pret = false;
     if (!ota_pret) {
       ArduinoOTA.setHostname("mcz-poele"); ArduinoOTA.setPassword(OTA_MDP); ArduinoOTA.setMdnsEnabled(false);
+      ArduinoOTA.onStart([]() { courbe_sauve(); });
       ArduinoOTA.begin(); ota_pret = true;
     }
     Serial.printf("WIFI connecte, adresse %s, RAM interne libre %u octets\n", WiFi.localIP().toString().c_str(), (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
@@ -928,6 +1033,7 @@ static void page_accueil(lv_obj_t *p) {
   // --- dans la piece : affichage seul, aucun reglage sur cette page ---
   lv_obj_t *a = tuile(p, 20, 72, 500, 344); lueur(a, 0xffb000, 0xff961e, 0x2a1a06);
   txt(a, IC_HOME, &f_ico18, C(0xe8b86a), 18, 10); capt(a, "DANS LA PIÈCE", C(0xe8b86a), 42, 12);
+  bouton_courbe(a, 250, 6);
   lb_temp[0] = txt(a, "--", &f_num100, C(0xfff1d6), 14, 54);
   lb_deg[0] = txt(a, "°C", &f_txt28, C(0xc9a46a), 230, 92);
   acc_fl_ico = txt(a, IC_FLAME, &f_ico56, OR, 400, 18);
@@ -954,7 +1060,7 @@ static void page_accueil(lv_obj_t *p) {
   }
   lv_obj_t *k3 = tuile(a, 334, 226, 148, 92);
   txt(k3, IC_DROP, &f_ico18, C(0x8fc4ff), 12, 10); capt(k3, "HUMIDITÉ", MU, 36, 12);
-  acc_hum_lbl = txt(k3, "52 %", &f_txt28, BL, 12, 42);
+  acc_hum_lbl = txt(k3, "-- %", &f_txt28, BL, 12, 42);
 
   // --- exterieur : carte compacte ---
   lv_obj_t *b = tuile(p, 540, 72, 240, 130); lueur(b, 0x6ab7ff, 0x50a0ff, 0x0f2036);
@@ -1011,6 +1117,7 @@ static void page_poele(lv_obj_t *p) {
   // temperature de la piece
   lv_obj_t *a = tuile(p, 20, 72, 360, 130);
   txt(a, IC_HOME, &f_ico18, OR, 20, 11); txt(a, "Dans la pièce", &f_txt16, MU, 46, 12);
+  bouton_courbe(a, 246, 8);
   lb_temp[1] = txt(a, "--", &f_num100, BL, 20, 42);
   lb_deg2 = txt(a, "°C", &f_txt28, MU, 200, 62);
   // consigne
@@ -1083,7 +1190,9 @@ static int nprog = 3, ed_idx = -1;
 
 static uint32_t cfg_sale = 0;   // meme principe que le journal : ecriture differee, pour ne pas faire scintiller l'ecran
 static void marquer_sale() { cfg_sale = millis() | 1; }
+static bool g_import = false;   // une restauration est en cours : on n'ecrase plus les fichiers avec l'etat en memoire
 static void sauver_config() {
+  if (g_import) return;
   { File f = LittleFS.open("/reglages.bin", "w"); if (f) { uint32_t m = 0x52474C31; f.write((uint8_t *)&m, 4); f.write((uint8_t *)&R, sizeof R); f.close(); } }
   { File f = LittleFS.open("/etat.bin", "w"); if (f) { uint32_t m = 0x45544131; f.write((uint8_t *)&m, 4); f.write((uint8_t *)&E, sizeof E); f.close(); } }
   { File f = LittleFS.open("/prog.bin", "w"); if (f) { uint32_t m = 0x50524F32; f.write((uint8_t *)&m, 4); f.write((uint8_t *)&nprog, 4); f.write((uint8_t *)PR, sizeof PR); f.close(); } }
@@ -1100,6 +1209,38 @@ static void charger_config() {
       }
       f.close(); } }
 }
+// ---------- sauvegarde / restauration des reglages (fichier sur le PC ou le telephone, via la page web) ----------
+// contenu : reglages (luminosite, ecran noir...) et programmes. Ni mot de passe, ni etat du poele.
+struct EnteteSv { uint32_t magic, tailleR, taillePR; int32_t nprog; uint32_t somme; };
+static uint32_t sv_somme(const uint8_t *d, size_t n) { uint32_t s = 0; for (size_t i = 0; i < n; i++) s = s * 31 + d[i]; return s; }
+static esp_err_t web_sauvegarde(httpd_req_t *r) {
+  const size_t n = sizeof(EnteteSv) + sizeof R + sizeof PR;
+  uint8_t *b = (uint8_t *)malloc(n); if (!b) { httpd_resp_send_500(r); return ESP_FAIL; }
+  EnteteSv h = {0x4D5A5331, (uint32_t)sizeof R, (uint32_t)sizeof PR, nprog, 0};
+  memcpy(b + sizeof h, &R, sizeof R); memcpy(b + sizeof h + sizeof R, PR, sizeof PR);
+  h.somme = sv_somme(b + sizeof h, n - sizeof h); memcpy(b, &h, sizeof h);
+  httpd_resp_set_type(r, "application/octet-stream"); httpd_resp_set_hdr(r, "Cache-Control", "no-store");
+  httpd_resp_set_hdr(r, "Content-Disposition", "attachment; filename=\"mcz-reglages.bin\"");
+  esp_err_t e = httpd_resp_send(r, (const char *)b, n); free(b); return e;
+}
+static esp_err_t web_restaurer(httpd_req_t *r) {
+  const size_t n = sizeof(EnteteSv) + sizeof R + sizeof PR;
+  if (r->content_len != n) { httpd_resp_send_err(r, HTTPD_400_BAD_REQUEST, "Fichier non reconnu"); return ESP_FAIL; }
+  uint8_t *b = (uint8_t *)malloc(n); if (!b) { httpd_resp_send_500(r); return ESP_FAIL; }
+  size_t lu = 0;
+  while (lu < n) { int k = httpd_req_recv(r, (char *)b + lu, n - lu); if (k <= 0) { free(b); httpd_resp_send_err(r, HTTPD_400_BAD_REQUEST, "Fichier incomplet"); return ESP_FAIL; } lu += k; }
+  EnteteSv h; memcpy(&h, b, sizeof h);
+  if (h.magic != 0x4D5A5331 || h.tailleR != sizeof R || h.taillePR != sizeof PR || h.nprog < 0 || h.nprog > 8 || h.somme != sv_somme(b + sizeof h, n - sizeof h)) {
+    free(b); httpd_resp_send_err(r, HTTPD_400_BAD_REQUEST, "Fichier non reconnu"); return ESP_FAIL;
+  }
+  g_import = true;   // plus aucune ecriture de l'etat en memoire d'ici le redemarrage
+  { File f = LittleFS.open("/reglages.bin", "w"); if (f) { uint32_t m = 0x52474C31; f.write((uint8_t *)&m, 4); f.write(b + sizeof h, sizeof R); f.close(); } }
+  { File f = LittleFS.open("/prog.bin", "w"); if (f) { uint32_t m = 0x50524F32; int np = h.nprog; f.write((uint8_t *)&m, 4); f.write((uint8_t *)&np, 4); f.write(b + sizeof h + sizeof R, sizeof PR); f.close(); } }
+  free(b);
+  reboot_a = millis() + 1500;
+  return web_json(r, "{\"ok\":true}");
+}
+
 static lv_obj_t *edl[4];
 static int edv[4];   // h1, m1, h2, m2
 static int edfl = 3, edvent[3] = {7, 7, 7};   // flamme (MAN) et ventilos du programme en cours d'edition
@@ -1787,7 +1928,7 @@ static float dht_mediane(const float *v, int n) {
   return c[n / 2];
 }
 static void tache_dht(void *) {
-  float hist[5]; int n = 0, pos = 0, rejets = 0, echecs = 0; float derniere = NAN;
+  float hist[5], hhist[5]; int n = 0, pos = 0, rejets = 0, echecs = 0; float derniere = NAN;
   pinMode(DHT_PIN, INPUT_PULLUP);
   vTaskDelay(pdMS_TO_TICKS(3000));
   for (;;) {
@@ -1798,8 +1939,8 @@ static void tache_dht(void *) {
     if (t < -10 || t > 45 || h < 0 || h > 100) { rejets++; Serial.printf("SONDE : valeur rejetee %.1f\n", t); continue; }
     if (!isnan(derniere) && fabsf(t - derniere) > 3.0f && rejets < 4) { rejets++; Serial.printf("SONDE : saut rejete %.1f\n", t); continue; }
     rejets = 0; derniere = t;
-    hist[pos] = t; pos = (pos + 1) % 5; if (n < 5) n++;
-    if (n >= 3) { sonde_temp = dht_mediane(hist, n); sonde_quand = millis(); sonde_ok = true; }
+    hist[pos] = t; hhist[pos] = h; pos = (pos + 1) % 5; if (n < 5) n++;
+    if (n >= 3) { sonde_temp = dht_mediane(hist, n); sonde_hum = dht_mediane(hhist, n); sonde_quand = millis(); sonde_ok = true; }
     Serial.printf("SONDE : %.1f C, %.1f %%\n", t, h);
   }
 }
@@ -1859,7 +2000,7 @@ static void radio_autotest() {
     int x[18], y[18], x2[18], y2[18]; char mots[7][13];
     rd_base_depuis(v.a, x, y);
     bool ok = mcz_changer(x, y, (ChampMCZ)v.champ, v.valeur, x2, y2);
-    if (ok) { mcz_mots_depuis(x2, y2, mots); for (int m = 3; m < 7; m++) if (strcmp(mots[m], v.b[m]) != 0) ok = false; }   // blocs 4 a 7 : l'adresse (blocs 1 a 3) est la votre, pas celle des vecteurs
+    if (ok) { mcz_mots_depuis(x2, y2, mots); for (int m = 0; m < 7; m++) if (strcmp(mots[m], v.b[m]) != 0) ok = false; }
     if (ok) justes++;
   }
   Serial.printf("AUTOTEST generateur : %d/%d ; EMISSION : %s\n", justes, NB_VECTEURS, EMISSION_AUTORISEE ? "AUTORISEE" : "BLOQUEE");
@@ -1988,6 +2129,7 @@ static void radio_thermo() {
       radio_emettre(imp, ni);
       rd_dern = millis();
       Serial.printf("THERMO : emission puissance %d\n", puis);
+      if (puis >= 1 && puis <= 5 && E.flamme != puis) { E.flamme = puis; rafraichir(); }   // l'ecran et la page web montrent la puissance demandee par le thermostat
       for (int i = 0; i < 18; i++) { rd_x[i] = x2[i]; rd_y[i] = y2[i]; }
     }
     dernierEnvoi = millis(); aEnvoyer = false;
@@ -2007,7 +2149,7 @@ static void cb_av_vider_demande(lv_event_t *) {
 }
 static void cb_av_annuler(lv_event_t *) { lv_obj_add_flag(av_confirm, LV_OBJ_FLAG_HIDDEN); av_action = 0; }
 static void cb_av_confirmer(lv_event_t *) {
-  if (av_action == 1) { ESP.restart(); }
+  if (av_action == 1) { courbe_sauve(); ESP.restart(); }
   else if (av_action == 2) { jnb = 0; journal(5, "Historique vidé"); remplir_hist(); }
   lv_obj_add_flag(av_confirm, LV_OBJ_FLAG_HIDDEN); av_action = 0;
 }
@@ -2144,7 +2286,10 @@ static void fait_wifi(lv_obj_t *ecran) {
 }
 
 // ---------- sous-page Historique du poele ----------
-static lv_obj_t *pg_hist, *hist_liste;
+static lv_obj_t *pg_hist, *hist_liste, *hist_b[4];
+static int hist_f = 0;   // filtre affiche : 0 principal par defaut
+static void remplir_hist();
+static void cb_hist_f(lv_event_t *e) { hist_f = (int)(intptr_t)lv_event_get_user_data(e); remplir_hist(); lv_obj_scroll_to_y(hist_liste, 0, LV_ANIM_OFF); }
 static const char *JNOM[7] = {"DIMANCHE", "LUNDI", "MARDI", "MERCREDI", "JEUDI", "VENDREDI", "SAMEDI"};
 static const char *MNOM[12] = {"JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"};
 static void remplir_hist() {
@@ -2153,7 +2298,11 @@ static void remplir_hist() {
   static const uint32_t CJ[7] = {0x3ddc97, 0xffb000, 0x8fc4ff, 0xffb000, 0xb9c4ff, 0xcfcfcf, 0xffb000};
   int y = 0, jour_prec = -1;
   if (jnb == 0) { txt_c(hist_liste, "Rien pour l'instant", &f_txt22, MU, 0, 30, 760); y = 100; }
+  for (int i = 0; i < 4; i++) { bgc(hist_b[i], i == hist_f ? ACC : SF, 0); txc(lv_obj_get_child(hist_b[i], 0), i == hist_f ? C(0x000000) : MU, 0); }
+  bool vide = true; for (int k = 0; k < jnb; k++) if (jgroupe_ok(JR[k].ic, hist_f)) { vide = false; break; }
+  if (vide && jnb > 0) { txt_c(hist_liste, "Rien dans ce filtre", &f_txt22, MU, 0, 30, 760); y = 100; }
   for (int k = jnb - 1; k >= 0; k--) {
+    if (!jgroupe_ok(JR[k].ic, hist_f)) continue;
     Evt &v = JR[k]; char b[48]; int jour = -2;
     struct tm tm; bool h = v.t > 0;
     if (h) { time_t tt = v.t; localtime_r(&tt, &tm); jour = tm.tm_yday + tm.tm_year * 400; }
@@ -2164,7 +2313,8 @@ static void remplir_hist() {
     }
     lv_obj_t *t = tuile(hist_liste, 0, y, 760, 50);
     txt(t, IJ[v.ic < 7 ? v.ic : 0], &f_ico24, C(CJ[v.ic < 7 ? v.ic : 0]), 16, 12);
-    txt(t, v.txt, &f_txt18, BL, 64, 13);
+    if (v.qui[0]) { txt(t, v.txt, &f_txt18, BL, 64, 5); txt(t, v.qui, &f_txt14, MU, 64, 28); }
+    else txt(t, v.txt, &f_txt18, BL, 64, 13);
     if (h) { snprintf(b, sizeof b, "%02d:%02d", tm.tm_hour, tm.tm_min); txt(t, b, &f_txt18, SOFT, 670, 13); }
     y += 56;
   }
@@ -2181,11 +2331,82 @@ static void fait_hist(lv_obj_t *ecran) {
   lv_obj_t *r = tuile(pg_hist, 20, 8, 92, 50); lv_obj_add_event_cb(r, fermer_hist, LV_EVENT_CLICKED, NULL);
   txt_c(r, IC_LFT, &f_ico24, OR, 0, 12, 92);
   txt(pg_hist, IC_CLOCK, &f_ico24, OR, 130, 18); txt(pg_hist, "Historique du poêle", &f_txt22, SOFT, 164, 18);
+  { static const char *FN[4] = {"Principal", "Réglages", "Diag", "Tout"};
+    for (int i = 0; i < 4; i++) {
+      hist_b[i] = tuile(pg_hist, 440 + i * 87, 8, 82, 50); lv_obj_add_event_cb(hist_b[i], cb_hist_f, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+      lv_obj_t *l = lv_label_create(hist_b[i]); lv_label_set_text(l, FN[i]); lv_obj_set_style_text_font(l, &f_txt14, 0); lv_obj_center(l);
+    } }
   hist_liste = lv_obj_create(pg_hist);
   lv_obj_set_pos(hist_liste, 20, 68); lv_obj_set_size(hist_liste, 760, 404);
   lv_obj_set_style_bg_opa(hist_liste, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(hist_liste, 0, 0);
   lv_obj_set_style_pad_all(hist_liste, 0, 0); lv_obj_set_scroll_dir(hist_liste, LV_DIR_VER);
   lv_obj_set_scrollbar_mode(hist_liste, LV_SCROLLBAR_MODE_OFF);
+}
+
+// ---------- sous-page Courbe de temperature (bouton Courbe sur les tuiles de temperature) ----------
+static lv_obj_t *pg_courbe, *crb_chart, *crb_yl[3], *crb_x0, *crb_msg, *crb_b[3];
+static lv_chart_series_t *crb_s[3];
+static int crb_plage = 1;   // 0 : 6 h, 1 : 24 h, 2 : 7 jours
+static CSerie *crb_S = nullptr;   // en PSRAM
+static void remplir_courbe() {
+  static const int HEURES[3] = {6, 24, 168};
+  for (int i = 0; i < 3; i++) { bgc(crb_b[i], i == crb_plage ? ACC : SF, 0); txc(lv_obj_get_child(crb_b[i], 0), i == crb_plage ? C(0x000000) : MU, 0); }
+  if (!crb_S) crb_S = (CSerie *)heap_caps_malloc(sizeof(CSerie), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!crb_S) return;
+  CSerie *S = crb_S; courbe_serie(S, HEURES[crb_plage]);
+  float mn = 1000, mx = -1000; int vus = 0;
+  for (int i = 0; i < S->n; i++) {
+    const float *v[3] = {&S->p[i], &S->e[i], &S->c[i]};
+    for (int k = 0; k < 3; k++) if (!isnan(*v[k])) { vus++; if (*v[k] < mn) mn = *v[k]; if (*v[k] > mx) mx = *v[k]; }
+  }
+  vis(crb_msg, vus == 0);
+  if (vus == 0) { mn = 15; mx = 25; }
+  int lo = (int)floorf(mn) - 1, hi = (int)ceilf(mx) + 1; if (hi - lo < 4) hi = lo + 4;
+  lv_chart_set_range(crb_chart, LV_CHART_AXIS_PRIMARY_Y, lo * 10, hi * 10);
+  lv_chart_set_point_count(crb_chart, S->n);
+  for (int k = 0; k < 3; k++) {
+    const float *src = k == 0 ? S->p : k == 1 ? S->e : S->c;
+    for (int i = 0; i < S->n; i++) lv_chart_set_value_by_id(crb_chart, crb_s[k], i, isnan(src[i]) ? LV_CHART_POINT_NONE : (lv_coord_t)lroundf(src[i] * 10));
+  }
+  lv_chart_refresh(crb_chart);
+  char b[16];
+  snprintf(b, sizeof b, "%d°", hi); st(crb_yl[0], b); snprintf(b, sizeof b, "%d°", (lo + hi) / 2); st(crb_yl[1], b); snprintf(b, sizeof b, "%d°", lo); st(crb_yl[2], b);
+  static const char *DEB[3] = {"il y a 6 h", "il y a 24 h", "il y a 7 jours"};
+  st(crb_x0, DEB[crb_plage]);
+}
+static void cb_courbe_plage(lv_event_t *e) { crb_plage = (int)(intptr_t)lv_event_get_user_data(e); remplir_courbe(); }
+static void ouvrir_courbe(lv_event_t *) { remplir_courbe(); lv_obj_clear_flag(pg_courbe, LV_OBJ_FLAG_HIDDEN); }
+static void fermer_courbe(lv_event_t *) { lv_obj_add_flag(pg_courbe, LV_OBJ_FLAG_HIDDEN); }
+static void fait_courbe(lv_obj_t *ecran) {
+  pg_courbe = lv_obj_create(ecran);
+  lv_obj_set_pos(pg_courbe, 0, 0); lv_obj_set_size(pg_courbe, LARGEUR, HAUTEUR);
+  lv_obj_set_style_bg_color(pg_courbe, C(0x000000), 0); lv_obj_set_style_radius(pg_courbe, 0, 0);
+  lv_obj_set_style_border_width(pg_courbe, 0, 0); lv_obj_set_style_pad_all(pg_courbe, 0, 0);
+  lv_obj_clear_flag(pg_courbe, LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_flag(pg_courbe, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_t *r = tuile(pg_courbe, 20, 8, 92, 50); lv_obj_add_event_cb(r, fermer_courbe, LV_EVENT_CLICKED, NULL);
+  txt_c(r, IC_LFT, &f_ico24, OR, 0, 12, 92);
+  txt(pg_courbe, IC_TEMP, &f_ico24, OR, 130, 18); txt(pg_courbe, "Courbe de température", &f_txt22, SOFT, 164, 18);
+  static const char *FN[3] = {"6 h", "24 h", "7 jours"};
+  for (int i = 0; i < 3; i++) {
+    crb_b[i] = tuile(pg_courbe, 534 + i * 87, 8, 82, 50); lv_obj_add_event_cb(crb_b[i], cb_courbe_plage, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+    lv_obj_t *l = lv_label_create(crb_b[i]); lv_label_set_text(l, FN[i]); lv_obj_set_style_text_font(l, &f_txt14, 0); lv_obj_center(l);
+  }
+  txt(pg_courbe, "Pièce", &f_txt16, OR, 80, 68); txt(pg_courbe, "Extérieur", &f_txt16, C(0x8fc4ff), 160, 68); txt(pg_courbe, "Consigne", &f_txt16, C(0x3ddc97), 270, 68);
+  crb_chart = lv_chart_create(pg_courbe);
+  lv_obj_set_pos(crb_chart, 80, 100); lv_obj_set_size(crb_chart, 700, 310);
+  lv_chart_set_type(crb_chart, LV_CHART_TYPE_LINE);
+  lv_chart_set_div_line_count(crb_chart, 5, 0);
+  lv_obj_set_style_bg_opa(crb_chart, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(crb_chart, 0, 0);
+  lv_obj_set_style_line_color(crb_chart, LN, LV_PART_MAIN);
+  lv_obj_set_style_size(crb_chart, 0, LV_PART_INDICATOR);
+  lv_obj_set_style_line_width(crb_chart, 3, LV_PART_ITEMS);
+  crb_s[0] = lv_chart_add_series(crb_chart, OR, LV_CHART_AXIS_PRIMARY_Y);
+  crb_s[1] = lv_chart_add_series(crb_chart, C(0x8fc4ff), LV_CHART_AXIS_PRIMARY_Y);
+  crb_s[2] = lv_chart_add_series(crb_chart, C(0x3ddc97), LV_CHART_AXIS_PRIMARY_Y);
+  crb_yl[0] = txt_c(pg_courbe, "", &f_txt14, MU, 16, 94, 58); crb_yl[1] = txt_c(pg_courbe, "", &f_txt14, MU, 16, 247, 58); crb_yl[2] = txt_c(pg_courbe, "", &f_txt14, MU, 16, 400, 58);
+  crb_x0 = txt(pg_courbe, "", &f_txt14, MU, 80, 420);
+  txt_c(pg_courbe, "maintenant", &f_txt14, MU, 680, 420, 100);
+  crb_msg = txt_c(pg_courbe, "Pas encore de mesures : la courbe se remplit toutes les 5 minutes.", &f_txt18, MU, 80, 240, 700);
 }
 
 // ---------- sous-page Aide (depuis Reglages, bouton ? en haut a droite) ----------
@@ -2538,14 +2759,14 @@ static void construire() {
   }
   page_accueil(pg[0]); page_poele(pg[1]); page_prog(pg[2]); page_ext(pg[3]); page_reg(pg[4]);
   barre_nav(ecran);
-  fait_wifi(ecran); fait_edit(ecran); fait_edit2(ecran); fait_hist(ecran); fait_sleep(ecran); fait_veille(ecran); fait_noir(ecran); fait_avance(ecran); fait_diag(ecran); fait_aide(ecran);
+  fait_wifi(ecran); fait_edit(ecran); fait_edit2(ecran); fait_hist(ecran); fait_courbe(ecran); fait_sleep(ecran); fait_veille(ecran); fait_noir(ecran); fait_avance(ecran); fait_diag(ecran); fait_aide(ecran);
   fait_splash();
   xTaskCreatePinnedToCore(tache_reseau, "net", 12288, NULL, 1, NULL, 0);
 }
 
 void setup() {
   Serial.begin(115200);
-  journal_charge();
+  journal_charge(); courbe_charge();
   charger_config();
   {   // cause du dernier redemarrage : visible dans l'historique (utile pour comprendre un plantage)
     esp_reset_reason_t rr = esp_reset_reason();
@@ -2673,7 +2894,10 @@ void loop() {
       avait = v;
       char u[16]; if (v) snprintf(u, sizeof u, "%.1f", E.temperature); else snprintf(u, sizeof u, "--.-");
       for (int i = 0; i < 2; i++) st(lb_temp[i], u);
+      { char hu[12]; if (v) snprintf(hu, sizeof hu, "%.0f %%", sonde_hum); else snprintf(hu, sizeof hu, "-- %%"); st(acc_hum_lbl, hu); }   // humidite de la piece, lue sur la sonde
     }
+    { static uint32_t dernier_sv = 0; if (!dernier_sv) dernier_sv = millis() | 1; else if (millis() - dernier_sv >= 7200000UL) { dernier_sv = millis() | 1; courbe_sauve(); } }
+    { static uint32_t dernier_cr = 0; if (heure && (dernier_cr == 0 || millis() - dernier_cr >= 300000UL) && courbe_ajoute(now)) dernier_cr = millis() | 1; }
     maj_marq();
     g_qui = "Auto";
     if (heure) { struct tm tp; time_t n3 = now; localtime_r(&n3, &tp); programmes_executer(tp); }
@@ -2693,7 +2917,7 @@ void loop() {
   }
   if (web_q) { WCmd c; while (xQueueReceive(web_q, &c, 0) == pdTRUE) { appliquer_web(c); web_fait = c.seq; } }   // ordres du telephone
   if (net_reboot) { net_reboot = false; g_qui = "Carte"; journal(5, "Wi-Fi perdu : redémarrage"); g_qui = "Écran"; reboot_a = millis() + 1500; }
-  if (reboot_a && millis() > reboot_a) { journal_sauve(); sauver_config(); delay(200); ESP.restart(); }
+  if (reboot_a && millis() > reboot_a) { journal_sauve(); courbe_sauve(); sauver_config(); delay(200); ESP.restart(); }
   radio_sync(); radio_thermo();
   if (jsale && millis() - jsale > 20000) { jsale = 0; journal_sauve(); }
   if (millis() - diag_ecrit > 300000UL) {

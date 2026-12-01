@@ -8,6 +8,8 @@ Au dos de la carte, l'interrupteur « Function Select » doit être sur **S1 = 0
 
 <img src="photos-carte/04-interrupteur-S1S0-UART0-IN-USB.jpg" width="420" alt="Interrupteur S1 S0">
 
+*Figure 2.1 : l'interrupteur « Function Select » au dos de la carte, à régler sur S1 = 0, S0 = 1.*
+
 ## 2. Le CC1101 sur les trous J9 et J11
 
 Les trous sont numérotés de haut en bas sur chaque rangée (carte tournée comme sur la photo).
@@ -32,16 +34,40 @@ Les trous sont numérotés de haut en bas sur chaque rangée (carte tournée com
 |---|---|
 | <img src="photos-carte/02-wireless-module-J9-J11.jpg" width="330" alt="Trous J9 et J11"> | <img src="schema-simple.png" width="330" alt="Schéma simple du câblage"> |
 
+*Figure 2.2 : à gauche, les deux rangées de trous J9 et J11 ; à droite, le schéma simple du branchement.*
+
+Le repérage imprimé sur la carte, à côté des trous (J9 à gauche, J11 à droite, numérotés de haut en bas : 1 à 7) :
+
+<img src="photos-carte/23-tableau-broches-j9-j11.jpg" width="300" alt="Repérage des broches J9 et J11 sur la carte">
+
+*Figure 2.3 : le repérage imprimé sur la carte à côté des trous (J9 à gauche, J11 à droite, de 1 à 7 de haut en bas). Le trou 5V (J9, dernier) ne doit jamais recevoir le CC1101.*
+
 Le schéma détaillé est dans [schema-branchement.png](schema-branchement.png). Le tableau des broches du CC1101 (numérotées 1 à 8, broche 1 en bas à gauche, côté puce) :
 
 | Broches du CC1101 | Tableau des fils (première version) |
 |---|---|
 | <img src="photos/cablage/cc1101-cablage-annote.jpg" width="330" alt="Broches du CC1101"> | <img src="photos/cablage/tableau-des-fils.png" width="330" alt="Tableau des fils"> |
 
+Résultat une fois tout branché (CC1101 sur J9/J11 ; la sonde DHT22, décrite au §3, est visible aussi) :
+
+<img src="photos-carte/06-cablage-termine-dos.jpg" width="640" alt="Câblage terminé, vu de dos">
+
+*Figure 2.4 : le câblage terminé, vu de dos : le CC1101 (avec son antenne) sur J9/J11, la sonde DHT22 sur la prise UART1-OUT.*
+
+<img src="photos-carte/07-cablage-cc1101-gros-plan.jpg" width="420" alt="Le CC1101 et ses fils">
+
+*Figure 2.5 : le CC1101 et ses sept fils Dupont, côté module.*
+
 ### Conseils
 
 - **Fixez les fils** (ruban, colle chaude, soudure). Un fil qui bouge ou une mauvaise broche donne un bruit radio constant et des captures illisibles.
 - **L'antenne** : laissez-la dégagée, loin d'une grande surface métallique. La carte et le poêle sont à portée raisonnable (l'auteur a réussi à 7 m à travers des murs) mais l'écoute de la télécommande se fait mieux à moins de 2 m.
+- **Fixation murale** : les blocs de fils Dupont dépassent du bord de la carte (photo ci-dessous). Avec un support de tablette à pince, la carte tient bien et les fils restent sur le côté ; entourez les connecteurs de ruban isolant (type chatterton) pour qu'un tirage ne les débranche pas.
+
+<img src="photos-carte/24-profil-fils-dupont.jpg" width="240" alt="Les fils Dupont dépassent du bord de la carte">
+
+*Figure 2.6 : vue de profil : les blocs de fils Dupont dépassent du bord de la carte.*
+
 - Après tout rebranchement du CC1101, **redémarrez la carte**.
 
 ## 3. La sonde DHT22
@@ -55,6 +81,12 @@ Sur la prise blanche **UART1-OUT** (ordre écrit sur la carte : IO19-RX1, IO20-T
 | `-` (GND) | GND |
 
 <img src="photos-carte/03-prises-UART0-UART1-I2C.jpg" width="420" alt="Prises UART1-OUT">
+
+*Figure 2.7 : les prises de la carte ; la sonde se branche sur UART1-OUT.*
+
+<img src="photos-carte/08-dht22-branche.jpg" width="420" alt="La sonde DHT22 branchée">
+
+*Figure 2.8 : la sonde DHT22 et ses trois fils (3V3, données sur IO20, GND).*
 
 Placez la sonde à **20-30 cm de la carte** (l'écran chauffe un peu) et à l'abri du soleil et des courants d'air du poêle. Sans sonde valide, l'écran affiche `--.-` et le thermostat (modes AUTO et ECO) reste inactif ; le mode MAN fonctionne quand même.
 

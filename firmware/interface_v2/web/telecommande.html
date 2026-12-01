@@ -418,8 +418,12 @@
       </div>
       <div class="centre vif-zone">
         <div>
-          <div class="etiq">AMBIANCE</div>
+          <div class="etiq" style="display:flex;align-items:center;gap:6px">AMBIANCE
+            <button type="button" id="bCourbe" aria-label="Courbe de température" title="Courbe de température" style="background:none;border:0;padding:4px;margin:0;cursor:pointer;color:var(--doux);line-height:0;border-radius:8px">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+            </button></div>
           <div class="grand" id="tAmb">--,-<sup>°C</sup></div>
+          <div class="etiq" id="hAmb" style="margin-top:.5em"></div>
         </div>
         <div id="blocCons">
           <div class="etiq">CONSIGNE</div>
@@ -529,7 +533,10 @@
     <details class="pc av"><summary><strong>Avancé</strong></summary><dl class="infos" id="rAvance"></dl></details>
     <div class="pc"><strong>Cet appareil</strong><div class="pc-m">Ce nom apparaît dans le journal à côté de chaque ordre envoyé d'ici.</div>
       <input id="rNom" type="text" maxlength="9" autocomplete="off" aria-label="Nom de cet appareil" class="champ"></div>
-    <div class="pc"><strong>Journal</strong><div class="jr" id="rJournal"></div></div>
+    <div class="pc"><strong>Journal</strong><div class="chips" id="rFiltre" style="margin:8px 0"><button data-g="0" class="on">Principal</button><button data-g="1">Réglages</button><button data-g="2">Diag</button><button data-g="3">Tout</button></div><div class="jr" id="rJournal"></div></div>
+    <div class="pc"><strong>Sauvegarde des réglages</strong><div class="pc-m">Programmes, luminosité et écran noir, dans un fichier à garder sur cet appareil. Le mot de passe du Wi-Fi n'y est pas.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="sExp" type="button">Exporter</button><button class="btn" id="sImp" type="button">Importer</button></div>
+      <input type="file" id="sFic" accept=".bin" hidden><p class="pmsg" id="sMsg" role="status"></p></div>
     <div class="pc"><strong>Redémarrage</strong><div class="pc-m">Redémarre la carte du poêle. Elle revient en une minute environ.</div>
       <button class="btn danger" id="rReboot" type="button">Redémarrer la carte</button><p class="pmsg" id="rMsg" role="status"></p></div>
   </div>
@@ -633,6 +640,14 @@
     Aide</a>
 </nav>
 
+<dialog class="fen" id="d-courbe"><div class="corps">
+  <h2>Courbe de température</h2>
+  <div class="chips" id="cPlage" style="margin:8px 0"><button data-h="6">6 h</button><button data-h="24" class="on">24 h</button><button data-h="168">7 jours</button></div>
+  <svg id="cSvg" viewBox="0 0 520 280" style="width:100%;height:auto" role="img" aria-label="Courbe de température"></svg>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;margin-top:6px"><span style="color:var(--accent)">■ Pièce</span><span style="color:#5aa9e6">■ Extérieur</span><span style="color:var(--ok)">■ Consigne</span></div>
+  <p class="pc-m" id="cMsg"></p>
+  <button class="fermer" type="button">Fermer</button>
+</div></dialog>
 <dialog class="fen" id="d-man"><div class="corps">
   <h2>Mode MAN (manuel)</h2>
   <p><strong>Tu choisis toi-même la puissance du feu, de 1 à 5. Le poêle la garde.</strong></p>
@@ -766,6 +781,7 @@ function afficher() {
 
   const ok = e.temperature !== null && e.mesure_age !== null && e.mesure_age < 300;
   el('tAmb').innerHTML = (ok ? fmt(e.temperature) : '--,-') + '<sup>°C</sup>';
+  el('hAmb').textContent = (ok && e.humidite !== null && e.humidite !== undefined) ? 'HUMIDITÉ ' + e.humidite + ' %' : '';
   el('tCons').innerHTML = Math.round(consigne) + '<sup>°C</sup>';
   el('tCons').classList.toggle('fige', mode === 'MAN' || !!e.nuit);
   document.querySelectorAll('#blocCons .etiq, #tCons').forEach(x => { x.style.visibility = (mode === 'MAN' || e.nuit) ? 'hidden' : 'visible'; });
@@ -1134,8 +1150,12 @@ async function chargerInfo() {
 el('rNom').value = nomAppareil();
 el('rNom').addEventListener('change', () => { try { localStorage.setItem('poele-nom', el('rNom').value.trim()); } catch (x) {} el('rNom').value = nomAppareil(); chargerJournal(); });
 const JMOIS = ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sep', 'oct', 'nov', 'déc'];
+let filtreJ = 0;
+document.querySelectorAll('#rFiltre button').forEach(b => b.addEventListener('click', () => {
+  filtreJ = +b.dataset.g; document.querySelectorAll('#rFiltre button').forEach(x => x.classList.toggle('on', x === b)); chargerJournal();
+}));
 async function chargerJournal() {
-  let j; try { const r = await fetch('api/journal', { cache: 'no-store' }); j = await r.json(); } catch (x) { return; }
+  let j; try { const r = await fetch('api/journal?g=' + filtreJ, { cache: 'no-store' }); j = await r.json(); } catch (x) { return; }
   const b = el('rJournal'); b.textContent = ''; let prec = '';
   if (!j.length) b.append(elt('div', 'pc-m', "Rien pour l'instant"));
   j.forEach(e => {
@@ -1146,6 +1166,53 @@ async function chargerJournal() {
     b.append(l);
   });
 }
+let plageC = 24;
+document.querySelectorAll('#cPlage button').forEach(b => b.addEventListener('click', () => {
+  plageC = +b.dataset.h; document.querySelectorAll('#cPlage button').forEach(x => x.classList.toggle('on', x === b)); chargerCourbe();
+}));
+el('bCourbe').addEventListener('click', () => { el('d-courbe').showModal(); chargerCourbe(); });
+async function chargerCourbe() {
+  let j; try { const r = await fetch('api/courbe?h=' + plageC, { cache: 'no-store' }); j = await r.json(); } catch (x) { el('cMsg').textContent = 'Courbe indisponible.'; return; }
+  const svg = el('cSvg'); svg.textContent = '';
+  const vals = [].concat(j.p, j.e, j.c).filter(v => v !== null);
+  if (!vals.length) { el('cMsg').textContent = 'Pas encore de mesures : la courbe se remplit toutes les 5 minutes.'; return; }
+  el('cMsg').textContent = '';
+  let lo = Math.floor(Math.min(...vals)) - 1, hi = Math.ceil(Math.max(...vals)) + 1; if (hi - lo < 4) hi = lo + 4;
+  const W = 520, H = 280, L = 34, R = 8, T = 8, B = 24, pw = W - L - R, ph = H - T - B;
+  const X = i => L + pw * i / Math.max(1, j.n - 1), Y = v => T + ph * (1 - (v - lo) / (hi - lo));
+  const mk = (tag, a, st, txt) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in a) n.setAttribute(k, a[k]); if (st) n.setAttribute('style', st); if (txt !== undefined) n.textContent = txt; svg.append(n); };
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4, y = Y(v);
+    mk('line', { x1: L, x2: W - R, y1: y, y2: y }, 'stroke:var(--ligne)');
+    mk('text', { x: L - 4, y: y + 4, 'text-anchor': 'end' }, 'font-size:11px;fill:var(--doux)', String(Math.round(v * 10) / 10));
+  }
+  const chemin = (arr, st) => {
+    let d = '', pen = false;
+    arr.forEach((v, i) => { if (v === null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1) + ' '; pen = true; });
+    if (d) mk('path', { d: d }, 'fill:none;stroke-linejoin:round;stroke-linecap:round;' + st);
+  };
+  chemin(j.e, 'stroke:#5aa9e6;stroke-width:2'); chemin(j.c, 'stroke:var(--ok);stroke-width:2'); chemin(j.p, 'stroke:var(--accent);stroke-width:3');
+  const d0 = new Date(j.t0 * 1000);
+  mk('text', { x: L, y: H - 6 }, 'font-size:11px;fill:var(--doux)', plageC > 24 ? d0.getDate() + ' ' + JMOIS[d0.getMonth()] : deuxCh(d0.getHours()) + ':' + deuxCh(d0.getMinutes()));
+  mk('text', { x: W - R, y: H - 6, 'text-anchor': 'end' }, 'font-size:11px;fill:var(--doux)', 'maintenant');
+}
+el('sExp').addEventListener('click', async () => {
+  try {
+    const r = await fetch('api/sauvegarde', { cache: 'no-store' }); if (!r.ok) throw 0;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'mcz-reglages-' + new Date().toISOString().slice(0, 10) + '.bin';
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    el('sMsg').textContent = 'Fichier enregistré.';
+  } catch (x) { el('sMsg').textContent = 'Export impossible.'; }
+});
+el('sImp').addEventListener('click', () => el('sFic').click());
+el('sFic').addEventListener('change', async () => {
+  const f = el('sFic').files[0]; el('sFic').value = ''; if (!f) return;
+  if (!confirm("Remplacer les programmes et réglages de la carte par ce fichier ? La carte va redémarrer.")) return;
+  try {
+    const r = await fetch('api/restaurer', { method: 'POST', body: await f.arrayBuffer(), headers: { 'Content-Type': 'application/octet-stream' } }); if (!r.ok) throw 0;
+    el('sMsg').textContent = 'Réglages restaurés. La carte redémarre, la page revient dans une minute environ.';
+  } catch (x) { el('sMsg').textContent = "Fichier refusé : ce n'est pas une sauvegarde de cette version."; }
+});
 el('rReboot').addEventListener('click', async () => {
   if (!confirm('Redémarrer la carte du poêle ?')) return;
   try { await post('api/redemarrer', { valeur: '1' }); } catch (x) {}

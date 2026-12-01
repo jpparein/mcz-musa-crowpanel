@@ -4,7 +4,7 @@ Aucune documentation publique de ce protocole n'existe à notre connaissance. To
 
 Statut des informations : **[établi]** = vérifié sur des trames réelles et/ou à l'émission ; **[déduit]** = calculé par linéarité et vérifié sur au moins une trame réelle ; **[non vérifié]** = hypothèse.
 
-> Votre télécommande a sa propre adresse (blocs 1 à 3). Les valeurs données ici sont celles de la télécommande de l'auteur : il faut capturer la vôtre (voir [REPRODUIRE.md](04-capturer-les-trames.md)). Le reste (structure, champs, tables de contrôle) devrait être commun à la gamme, mais ce n'est pas garanti : voir « Ce qui peut différer sur votre poêle ».
+> Votre télécommande a sa propre adresse (blocs 1 à 3). Les valeurs données ici sont celles de la télécommande de l'auteur : il faut capturer la vôtre (voir [chapitre 4 du tuto](04-capturer-les-trames.md)). Le reste (structure, champs, tables de contrôle) devrait être commun à la gamme, mais ce n'est pas garanti : voir « Ce qui peut différer sur votre poêle ».
 
 La télécommande d'origine :
 

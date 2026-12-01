@@ -1,0 +1,67 @@
+# 10. Dépannage
+
+Les problèmes les plus fréquents, classés par moment. Pour les pièges de la radio et du protocole découverts avec la première version, voir aussi [PIEGES.md](PIEGES.md).
+
+## À l'installation
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| `compile` échoue avec des chemins très longs | dossier de données trop profond (Windows) | utiliser `C:\ard` (chapitre 3, §2) |
+| l'écran **scintille** | PSRAM à 80 MHz | copier les dossiers `qio_opi` et `opi_opi` d'Elecrow (chapitre 3, §4) ; compiler avec `FlashMode=qio120` |
+| `upload` : « port occupé » | un moniteur série ou un enregistreur tient le port | le fermer (y compris `journaliser.py`) |
+| `upload` : rien ne se passe | câble USB « alimentation seule », ou carte pas en mode téléchargement | autre câble ; maintenir BOOT et appuyer sur RESET |
+| `board list` ne montre pas la carte | pilote USB | essayer un autre port USB de l'ordinateur |
+| erreur de compilation sur `lvgl.h` ou `lv_conf.h` | `lv_conf.h` mal placé | il doit être dans `Documents\Arduino\libraries\`, à côté du dossier `lvgl` |
+| mise à jour OTA : « Authentication Failed » | mauvais mot de passe | celui de `OTA_MDP` dans `secrets.h` |
+
+## Radio et capture
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| `CC1101 … PAS DE REPONSE` | câblage ou S1 S0 | vérifier les 7 fils (chapitre 2), S1 S0 = `0 1` ; **redémarrer** après tout rebranchement |
+| rien ne se déclenche à l'appui sur la télécommande | trop loin, seuil trop sévère, mauvaise fréquence | rapprocher, `S-80`, refaire `SCAN` |
+| la carte se déclenche en permanence | bruit : fil mal fixé, mauvaise broche | refixer les fils, vérifier le câblage, `S-60` |
+| « aucune trame valide » | signal faible, parasites | se rapprocher de l'antenne ; refaire l'appui |
+| `lin.py` donne des incohérences | une capture est abîmée (trame coupée) | la retirer de `journal.txt`, relancer |
+| `lin.py` donne des « fausses » | autre génération de télécommande | [PROTOCOLE.md](PROTOCOLE.md), §9 |
+
+## Au démarrage de la carte
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| `AUTOTEST generateur : 0/12` (ou moins de 12) | vecteurs d'autotest d'une autre télécommande, ou tables modifiées | régénérer `mcz_tables.h` et `mcz_autotest.h` avec `gen_tables.py` (chapitre 5) |
+| `EMISSION : BLOQUEE` alors que vous voulez émettre | `EMISSION_AUTORISEE false` | le passer à `true` dans `secrets.h` (chapitre 7) |
+| la carte redémarre en boucle | alimentation insuffisante, ou programme bloqué (chien de garde) | alimentation 5 V 1 A ou plus ; regarder le port série ; le journal indique la cause (Réglages, Avancé) |
+| le Wi-Fi « MCZ-Poele » n'apparaît pas | la carte est déjà connectée à votre box | normal : il ne revient que si le réseau enregistré est absent ou si vous le demandez (Réglages, Wi-Fi) |
+| connexion Wi-Fi impossible | mot de passe faux, ou box en 5 GHz seulement | l'ESP32 n'utilise que le 2,4 GHz |
+
+## À l'émission
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| le poêle **ne réagit pas** | mauvaise adresse, trop loin, télécommande d'origine en conflit | vérifier l'adresse (chapitre 5), rapprocher la carte, éteindre la télécommande d'origine |
+| le poêle réagit **sans bip** | drapeau d'action de l'utilisateur à 0 | les ordres venant de l'écran doivent bipper ; sinon vérifier `mcz_emission.h` (PROTOCOLE.md, bit `x9`) |
+| le poêle fait autre chose que demandé | tables de contrôle d'une autre télécommande | régénérer vos tables (chapitre 5, §4) |
+| ça marche de près et plus de loin | puissance ou antenne | dégager l'antenne ; rapprocher la carte du poêle |
+| les ventilateurs ne se coupent pas en NO AIR | la trame des 5 minutes n'est pas partie | regarder le port série (`RADIO : NO AIR …`) ; vérifier `EMISSION_AUTORISEE` |
+| écran de la carte ≠ état réel du poêle | quelqu'un a utilisé la télécommande ou le panneau de secours | le poêle n'émet rien : la carte ne peut pas le savoir ; ressynchroniser l'écran à la main |
+
+## Thermostat et sonde
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| l'écran affiche `--.-` | sonde non branchée, mal branchée, ou figée | vérifier IO20, 3V3, GND (chapitre 2, §3) ; débrancher/rebrancher la sonde |
+| le thermostat reste inactif | pas de mesure valide | idem ; le mode MAN fonctionne sans sonde |
+| température trop haute | sonde trop près de l'écran ou du poêle | l'éloigner (20 à 30 cm de la carte au moins) |
+
+## Application web
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| « site inaccessible » | adresse mal tapée (tiret au lieu d'un point), autre réseau | retaper l'adresse ; même Wi-Fi que la carte |
+| l'application montre une ancienne version | cache du navigateur | recharger sans cache, ou ajouter `?v=2` à l'adresse |
+| téléphone très ancien : page cassée | le navigateur ne connaît pas des fonctions récentes | mettre à jour le navigateur ou utiliser un autre appareil |
+
+## Première utilisation de `capture_trames`
+
+Cet outil compile pour la CrowPanel et reprend le réglage radio du firmware complet (qui a été validé en réel), mais son **premier essai réel avec la carte reste à confirmer** par la première personne qui suit ce tuto. S'il y a un souci, ouvrez une *issue* avec la sortie du moniteur série : les registres du CC1101 sont dans la fonction `config_reception()` de `capture_trames.ino` (ce sont ceux de la première version, validés en réel).

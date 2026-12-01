@@ -1,0 +1,36 @@
+# 1. Matériel
+
+## Liste d'achat
+
+| Qté | Élément | Notes |
+|---|---|---|
+| 1 | **Elecrow CrowPanel Advance 7"** (ESP32-S3 N16R8, écran IPS 800×480, tactile, référence DIS02170A) | version **V1.5** de la carte (l'auteur a celle-ci). 16 Mo de flash, 8 Mo de PSRAM. |
+| 1 | **Module CC1101 433 MHz avec antenne** (type E07-M1101D ou équivalent) | la radio. Vérifier que c'est bien un module **433 MHz** avec antenne. Alimentation **3,3 V uniquement**. |
+| 7 | fils Dupont femelle-femelle (ou soudés) | des fils qui bougent font du bruit radio : à fixer (ruban, colle chaude, soudure) |
+| 1 | sonde **DHT22** (module 3 broches) | pour le thermostat (modes AUTO/ECO). À 20-30 cm de la carte, loin de sa chaleur. |
+| 1 | alimentation **USB 5 V** (1 A ou plus) | la carte s'alimente par son port USB-5V-IN |
+| 1 | câble USB de données | pour le premier envoi du programme |
+| — | **la télécommande d'origine (MAX LCD)** | indispensable pour capturer l'adresse et vérifier les trames |
+
+Coût indicatif : la carte CrowPanel (environ 50 à 60 euros), le CC1101 (quelques euros), le DHT22 (quelques euros).
+
+## Ce que doit montrer chaque photo
+
+| Télécommande MAX LCD | Module CC1101 avec antenne | CC1101, face arrière |
+|---|---|---|
+| <img src="photos/telecommande/telecommande-mcz-max-lcd.jpg" width="230" alt="Télécommande MAX LCD"> | <img src="photos/materiel/cc1101-avec-antenne.jpg" width="230" alt="CC1101 avec antenne"> | <img src="photos/materiel/cc1101-vu-de-dessous.jpg" width="230" alt="CC1101 vu de dessous"> |
+
+## La carte CrowPanel Advance 7" (dos)
+
+| Vue d'ensemble | Les deux rangées de trous J9 et J11 |
+|---|---|
+| <img src="photos-carte/01-carte-entiere-dos.jpg" width="330" alt="Dos de la carte"> | <img src="photos-carte/02-wireless-module-J9-J11.jpg" width="330" alt="Trous J9 et J11"> |
+
+Les éléments à repérer : le port **USB-5V-IN** (alimentation et programmation), l'interrupteur **S1 S0** (« Function Select »), les deux rangées de 7 trous **J9** et **J11** (là où se branche le CC1101), la prise **UART1-OUT** (là où se branche le DHT22).
+
+## Avant de continuer : vérifier que la carte vit
+
+1. Branchez la carte en USB-5V-IN sur l'alimentation : elle doit afficher quelque chose (le programme d'usine d'Elecrow). Si l'écran reste noir, vérifiez le câble et l'alimentation.
+2. **Sauvegardez le firmware d'usine** avant de l'écraser, si vous voulez pouvoir revenir en arrière (l'auteur l'a fait ; la procédure est dans la documentation d'Elecrow).
+
+Suite : [2. Câblage](02-cablage.md)

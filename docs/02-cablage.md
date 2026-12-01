@@ -1,0 +1,67 @@
+# 2. Câblage
+
+**Carte débranchée de l'alimentation pendant tout le câblage.**
+
+## 1. L'interrupteur S1 S0
+
+Au dos de la carte, l'interrupteur « Function Select » doit être sur **S1 = 0, S0 = 1** (mode WM, « module sans fil »). C'est ce qui relie les trous J9 et J11 aux broches de l'ESP32.
+
+<img src="photos-carte/04-interrupteur-S1S0-UART0-IN-USB.jpg" width="420" alt="Interrupteur S1 S0">
+
+## 2. Le CC1101 sur les trous J9 et J11
+
+Les trous sont numérotés de haut en bas sur chaque rangée (carte tournée comme sur la photo).
+
+- Rangée **gauche (J9)** : 1 IO20, 2 IO5, 3 IO4, 4 IO6, **5 3V3**, 6 GND, **7 5V**
+- Rangée **droite (J11)** : 1 IO19, 2 IO16, 3 IO15, 4 NC, 5 IO2, 6 IO8, 7 NC
+
+| Broche du CC1101 | Trou de la carte | Signal |
+|---|---|---|
+| **VCC** | J9, trou **5** | 3,3 V |
+| **GND** | J9, trou 6 | masse |
+| **SCK** | J9, trou 2 | IO5 |
+| **MISO** (SO) | J9, trou 3 | IO4 |
+| **MOSI** (SI) | J9, trou 4 | IO6 |
+| **GDO0** | J11, trou 5 | IO2 |
+| **CSN** | J11, trou 6 | IO8 |
+| GDO2 | libre | non utilisé |
+
+> **ATTENTION : ne branchez JAMAIS le CC1101 sur le trou 5V (J9, trou 7).** Le CC1101 n'accepte que 3,3 V : il serait détruit. Vérifiez au multimètre, carte alimentée, que le trou 5 de J9 est à 3,3 V et le trou 7 à 5 V *avant* de brancher le module.
+
+| Trous J9 / J11 | Schéma du branchement |
+|---|---|
+| <img src="photos-carte/02-wireless-module-J9-J11.jpg" width="330" alt="Trous J9 et J11"> | <img src="schema-simple.png" width="330" alt="Schéma simple du câblage"> |
+
+Le schéma détaillé est dans [schema-branchement.png](schema-branchement.png). Le tableau des broches du CC1101 (numérotées 1 à 8, broche 1 en bas à gauche, côté puce) :
+
+| Broches du CC1101 | Tableau des fils (première version) |
+|---|---|
+| <img src="photos/cablage/cc1101-cablage-annote.jpg" width="330" alt="Broches du CC1101"> | <img src="photos/cablage/tableau-des-fils.png" width="330" alt="Tableau des fils"> |
+
+### Conseils
+
+- **Fixez les fils** (ruban, colle chaude, soudure). Un fil qui bouge ou une mauvaise broche donne un bruit radio constant et des captures illisibles.
+- **L'antenne** : laissez-la dégagée, loin d'une grande surface métallique. La carte et le poêle sont à portée raisonnable (l'auteur a réussi à 7 m à travers des murs) mais l'écoute de la télécommande se fait mieux à moins de 2 m.
+- Après tout rebranchement du CC1101, **redémarrez la carte**.
+
+## 3. La sonde DHT22
+
+Sur la prise blanche **UART1-OUT** (ordre écrit sur la carte : IO19-RX1, IO20-TX1, 3V3, GND) :
+
+| DHT22 | Prise UART1-OUT |
+|---|---|
+| `+` (VCC) | 3V3 |
+| `OUT` (données) | **IO20-TX1** |
+| `-` (GND) | GND |
+
+<img src="photos-carte/03-prises-UART0-UART1-I2C.jpg" width="420" alt="Prises UART1-OUT">
+
+Placez la sonde à **20-30 cm de la carte** (l'écran chauffe un peu) et à l'abri du soleil et des courants d'air du poêle. Sans sonde valide, l'écran affiche `--.-` et le thermostat (modes AUTO et ECO) reste inactif ; le mode MAN fonctionne quand même.
+
+> La sonde peut se figer rarement (plusieurs heures dans un cas observé sur la première version). Le firmware ignore les valeurs aberrantes et affiche `--.-` si elle ne répond plus.
+
+## 4. Vérification
+
+Rien à vérifier maintenant : on contrôle le câblage au chapitre 3 avec `test_minimal`, puis le CC1101 répond (`version 0x14`) au chapitre 4.
+
+Suite : [3. Outils et compilation](03-outils-et-compilation.md)

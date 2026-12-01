@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="fr" data-page="remote">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8662a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poêle">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Télécommande du poêle</title>
+<style>
+  :root {
+    --fond: #f4efe9; --carte: #ffffff; --texte: #2a211b; --doux: #7a6c61; --ligne: #e6ddd3;
+    --accent: #e8662a; --accent-texte: #ffffff; --ok: #2e9e5b; --alerte: #c0392b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fond: #15110e; --carte: #221b16; --texte: #f4ebe2; --doux: #a99a8d; --ligne: #3a2f27;
+      --accent: #f07a3a; --accent-texte: #1d120a; --ok: #4cc27c; --alerte: #ff7b6b;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fond: #15110e; --carte: #221b16; --texte: #f4ebe2; --doux: #a99a8d; --ligne: #3a2f27;
+    --accent: #f07a3a; --accent-texte: #1d120a; --ok: #4cc27c; --alerte: #ff7b6b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fond); color: var(--texte);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 14px 14px 104px; display: grid; gap: 12px; justify-items: center; }
+  .note { color: var(--doux); font-size: .85rem; text-align: center; margin: 0; max-width: 460px; }
+
+  /* ===== Le boitier : toutes les tailles sont en cqw (% de la largeur du boitier), il s'adapte donc a tout ecran ===== */
+  .cadre { container-type: inline-size; width: min(100%, 440px); }
+  .appareil { width: 100%; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    background: linear-gradient(160deg, #34343a 0%, #232327 60%, #1c1c20 100%); color: #ececf0;
+    border-radius: calc(11 * var(--u)); padding: calc(6 * var(--u)) calc(6 * var(--u)) calc(7 * var(--u)); display: grid; gap: calc(5 * var(--u));
+    box-shadow: 0 calc(2.5 * var(--u)) calc(7 * var(--u)) rgba(0,0,0,.35), inset 0 calc(0.4 * var(--u)) calc(0.4 * var(--u)) rgba(255,255,255,.12), inset 0 -calc(0.6 * var(--u)) calc(1 * var(--u)) rgba(0,0,0,.4); }
+  @media (min-width: 700px) { .cadre { width: min(100%, 520px); } }
+
+  .horloge { text-align: center; font-size: calc(3.1 * var(--u)); letter-spacing: .04em; font-weight: 600; color: #8d8d97; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tete { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: calc(3 * var(--u)); align-items: center; padding: 0 calc(1.5 * var(--u)); font-size: calc(3.6 * var(--u)); letter-spacing: .22em; color: #a3a3ad; font-weight: 700; }
+  .lien { justify-self: end; display: inline-flex; align-items: center; gap: calc(1.6 * var(--u)); letter-spacing: .04em; font-weight: 600; font-size: calc(3.2 * var(--u)); }
+  .lien i { width: calc(2.4 * var(--u)); height: calc(2.4 * var(--u)); border-radius: 50%; background: var(--alerte); }
+  .lien.ok i { background: #4cc27c; box-shadow: 0 0 calc(1.6 * var(--u)) #4cc27c; }
+  .lien.hors { color: #ff9a8c; animation: clignote 1s ease-in-out infinite; }
+  @keyframes clignote { 50% { opacity: .3; } }
+
+  /* ----- Ecran ----- */
+  .ecran { position: relative; border-radius: calc(5 * var(--u)); padding: calc(4.5 * var(--u)) calc(4.5 * var(--u)) calc(4 * var(--u)); color: #14231a; display: grid; gap: calc(3.2 * var(--u));
+    background: linear-gradient(180deg, #d3dfcf 0%, #bdcab8 100%);
+    box-shadow: inset 0 calc(0.8 * var(--u)) calc(2.2 * var(--u)) rgba(0,0,0,.35), inset 0 0 0 calc(0.5 * var(--u)) rgba(0,0,0,.28), 0 calc(0.3 * var(--u)) calc(0.3 * var(--u)) rgba(255,255,255,.12); }
+  .ecran.eteint .vif { opacity: .22; }
+  .modes { display: flex; gap: calc(1.6 * var(--u)); }
+  .mode-puce { flex: 1; text-align: center; font-size: calc(3.5 * var(--u)); font-weight: 800; letter-spacing: .06em; padding: calc(1.1 * var(--u)) 0; border-radius: calc(1.8 * var(--u));
+    border: calc(0.45 * var(--u)) solid rgba(20,35,26,.28); color: rgba(20,35,26,.4); }
+  button.mode-puce.invite { animation: invite 1.1s ease-in-out infinite; }
+  button.mode-puce.invite::after { content: '\25B8'; margin-left: calc(1.2 * var(--u)); }
+  @keyframes invite { 50% { box-shadow: 0 0 0 calc(.9 * var(--u)) rgba(20,35,26,.35); } }
+  @media (prefers-reduced-motion: reduce) { button.mode-puce.invite { animation: none; } }
+  .mode-puce.actif { background: #14231a; color: #cfe0c9; border-color: #14231a; }
+  .centre { display: grid; grid-template-columns: 1fr auto; gap: calc(3 * var(--u)); align-items: end; }
+  #blocCons { display: grid; justify-items: end; text-align: right; }
+  .etiq { font-size: calc(3 * var(--u)); font-weight: 800; letter-spacing: .12em; opacity: .62; }
+  .grand { font-size: calc(21 * var(--u)); font-weight: 800; line-height: .95; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .grand sup, .moyen sup { font-size: .38em; font-weight: 700; vertical-align: top; position: relative; top: .25em; margin-left: .05em; }
+  .moyen { font-size: calc(11.5 * var(--u)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .moyen.fige { opacity: .5; }
+  .bas { display: grid; grid-template-columns: 1.1fr 1fr; gap: calc(3 * var(--u)); align-items: end; border-top: calc(0.45 * var(--u)) solid rgba(20,35,26,.22); padding-top: calc(3 * var(--u)); }
+  .barres { display: flex; gap: calc(1.4 * var(--u)); align-items: flex-end; height: calc(11 * var(--u)); margin-top: calc(1.2 * var(--u)); }
+  .barres span { flex: 1; border-radius: calc(0.8 * var(--u)); background: rgba(20,35,26,.16); }
+  .barres span:nth-child(1) { height: 28%; } .barres span:nth-child(2) { height: 46%; } .barres span:nth-child(3) { height: 64%; }
+  .barres span:nth-child(4) { height: 82%; } .barres span:nth-child(5) { height: 100%; }
+  .barres span.on { background: #14231a; }
+  .barres.auto span { background: transparent; box-shadow: inset 0 0 0 calc(0.4 * var(--u)) rgba(20,35,26,.35); opacity: .6; }
+  .barres.auto span.on { background: #14231a; box-shadow: none; opacity: 1; }
+  .vents { display: grid; gap: calc(0.8 * var(--u)); margin-top: calc(0.8 * var(--u)); }
+  .vent-l { display: grid; grid-template-columns: calc(5.6 * var(--u)) 1fr calc(4 * var(--u)); align-items: center; gap: calc(1.6 * var(--u)); width: 100%;
+    padding: calc(0.9 * var(--u)) calc(1.3 * var(--u)); border: calc(0.4 * var(--u)) solid transparent; border-radius: calc(1.8 * var(--u));
+    background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+  .vent-l small { font-size: calc(2.7 * var(--u)); font-weight: 800; letter-spacing: .08em; opacity: .62; }
+  .vent-l em { font-style: normal; font-size: calc(3 * var(--u)); font-weight: 700; opacity: .55; text-align: right; }
+  .vb { display: flex; gap: calc(0.9 * var(--u)); align-items: flex-end; height: calc(4.6 * var(--u)); }
+  .vb i { flex: 1; border-radius: calc(0.4 * var(--u)); background: rgba(20,35,26,.16); }
+  .vb i:nth-child(1) { height: 30%; } .vb i:nth-child(2) { height: 45%; } .vb i:nth-child(3) { height: 62%; }
+  .vb i:nth-child(4) { height: 80%; } .vb i:nth-child(5) { height: 100%; }
+  .vb i.on { background: #14231a; }
+  .vent-l.auto .vb i { background: transparent; box-shadow: inset 0 0 0 calc(0.4 * var(--u)) #14231a; }
+  .vent-l.sel { border-color: #14231a; background: rgba(20,35,26,.1); animation: sel-lent 1.2s ease-in-out infinite; }
+  @keyframes sel-lent { 50% { background: rgba(20,35,26,.02); } }
+  .vent-l:focus-visible { outline: calc(0.8 * var(--u)) solid #14231a; outline-offset: calc(0.3 * var(--u)); }
+  @media (prefers-reduced-motion: reduce) { .vent-l.sel { animation: none; } }
+  .alerte-ecran { position: absolute; inset: 0; border-radius: calc(5 * var(--u)); display: grid; place-items: center; text-align: center; padding: calc(6 * var(--u));
+    background: rgba(20,35,26,.86); color: #ffd6cf; font-weight: 800; font-size: calc(4.6 * var(--u)); line-height: 1.25; }
+
+  /* ----- Clavier ----- */
+  .clavier { display: grid; grid-template-columns: 1fr calc(27 * var(--u)) 1fr; gap: calc(4 * var(--u)); align-items: center; }
+  .touche { border: 0; font: inherit; color: #f0f0f4; cursor: pointer; display: grid; place-items: center; align-content: center; gap: calc(0.6 * var(--u));
+    border-radius: calc(6 * var(--u)); min-height: calc(18 * var(--u)); font-size: calc(4.6 * var(--u)); font-weight: 800; letter-spacing: .04em;
+    background: linear-gradient(180deg, #46464e 0%, #323238 100%);
+    box-shadow: 0 calc(1 * var(--u)) 0 #18181c, 0 calc(1.6 * var(--u)) calc(2.4 * var(--u)) rgba(0,0,0,.45), inset 0 calc(0.35 * var(--u)) calc(0.3 * var(--u)) rgba(255,255,255,.18);
+    transition: transform .08s, box-shadow .08s; }
+  .touche:active { transform: translateY(calc(0.9 * var(--u))); box-shadow: 0 calc(0.1 * var(--u)) 0 #18181c, 0 calc(0.4 * var(--u)) calc(0.8 * var(--u)) rgba(0,0,0,.45), inset 0 calc(0.35 * var(--u)) calc(0.3 * var(--u)) rgba(255,255,255,.12); }
+  .touche:focus-visible { outline: calc(0.8 * var(--u)) solid var(--accent); outline-offset: calc(0.6 * var(--u)); }
+  .touche small { font-size: calc(2.9 * var(--u)); font-weight: 700; color: #b4b4be; letter-spacing: .1em; }
+  .touche.signe { font-size: calc(11 * var(--u)); font-weight: 600; line-height: 1; }
+  .touche.power { width: calc(27 * var(--u)); height: calc(27 * var(--u)); min-height: 0; border-radius: 50%; color: #fff;
+    background: radial-gradient(circle at 35% 28%, #5a5a63 0%, #2f2f35 70%); }
+  .touche.power svg { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
+  .touche.power.on { background: radial-gradient(circle at 35% 28%, #ffae6b 0%, #e8662a 62%, #b8431a 100%);
+    box-shadow: 0 calc(1 * var(--u)) 0 #7e2c0e, 0 0 calc(6 * var(--u)) rgba(232,102,42,.65), inset 0 calc(0.5 * var(--u)) calc(0.5 * var(--u)) rgba(255,255,255,.35); }
+  .rang2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(4 * var(--u)); }
+  .rang2 .touche { min-height: calc(19 * var(--u)); }
+  .rang2 .touche b { font-size: calc(7.4 * var(--u)); line-height: 1; }
+  .rang-mode { display: grid; grid-template-columns: 1fr 1fr; gap: calc(4 * var(--u)); }
+  .touche.large { min-height: calc(15 * var(--u)); grid-auto-flow: column; gap: calc(3 * var(--u)); }
+  .touche.large b { color: #cfe0c9; }
+
+  .menu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; gap: 4px;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); background: var(--carte); border-top: 1px solid var(--ligne); }
+  .menu a { flex: 1; max-width: 200px; display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border-radius: 12px;
+    color: var(--doux); text-decoration: none; font-size: .72rem; font-weight: 600; }
+  .menu a svg { width: 24px; height: 24px; }
+  .menu a[aria-current="page"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .menu a:focus-visible { outline: 3px solid var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .lien.hors { animation: none; } .touche { transition: none; } }
+  html.verif main { visibility: hidden; }
+  .bascule { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ligne); width: min(100%, 440px); }
+  .bascule button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--doux);
+    font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; }
+  .bascule button.actif { background: var(--carte); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+  .bascule button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .appareil { --u: 1cqw; }
+  /* Paysage (tablette, telephone couche, ordinateur) : ecran a gauche, touches a droite */
+  @media (orientation: landscape) {
+    main { max-width: none; }
+    .appareil { min-height: calc(100svh - 150px); grid-template-rows: auto 1fr 1fr; }
+    .ecran { --u: calc(100cqw / 207 * 1.3); align-self: stretch; align-content: space-between; }
+    .appareil { grid-template-columns: 1.9fr repeat(4, 1fr); }
+    .cadre { width: min(100%, 2000px, max(380px, calc((100svh - 150px) / .5))); }
+    .appareil { --u: calc(100cqw / 207); grid-template-columns: 1.25fr repeat(4, 1fr); column-gap: calc(4 * var(--u)); align-items: stretch; }
+    .tete { grid-column: 1 / -1; }
+    .ecran { grid-column: 1; grid-row: 2 / span 2; align-self: center; }
+    .clavier { grid-column: 2 / -1; grid-row: 2; }
+    .rang-mode { grid-column: 2 / -1; grid-row: 3; }
+    .rang2 { display: contents; }
+    .touche.large { grid-auto-flow: row; min-height: calc(19 * var(--u)); gap: calc(.6 * var(--u)); }
+  }
+  @media (orientation: landscape) and (min-height: 501px) and (max-height: 700px) { .ecran { --u: calc(100cqw / 207 * 1.12); } .appareil { grid-template-columns: 1.5fr repeat(4, 1fr); } }
+  /* Telephone couche : peu de hauteur, on compacte le haut et le menu */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .cadre { width: min(100%, 2000px, max(380px, calc((100svh - 74px) / .5))); }
+    #aide { display: none; }
+    .appareil { min-height: calc(100svh - 74px); grid-template-columns: 1.25fr repeat(4, 1fr); }
+    .ecran { --u: calc(100cqw / 207); }
+    main { padding-top: 6px; padding-bottom: 60px; gap: 6px; }
+    .bascule button { min-height: 34px; }
+    .menu { padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
+    .menu a { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px; }
+    .menu a svg { width: 20px; height: 20px; }
+  }
+
+  /* ----- Touche TIMER sur l'ecran ----- */
+  button.mode-puce { font: inherit; font-size: calc(3.5 * var(--u)); font-weight: 800; letter-spacing: .06em; background: transparent; cursor: pointer; position: relative; }
+  button.mode-puce:focus-visible { outline: calc(.8 * var(--u)) solid #14231a; outline-offset: calc(.5 * var(--u)); }
+  .prochain { display: flex; align-items: center; gap: calc(1.6 * var(--u)); font-size: calc(3.1 * var(--u)); font-weight: 800; letter-spacing: .03em; border-top: calc(.3 * var(--u)) solid rgba(20,35,26,.25); padding-top: calc(2 * var(--u)); }
+  .prochain[hidden] { display: none; }
+  .prochain svg { width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); fill: none; stroke: #14231a; stroke-width: 2; stroke-linecap: round; flex: none; }
+  .touche { position: relative; }
+  .touche i { position: absolute; top: calc(3.6 * var(--u)); right: calc(6 * var(--u)); width: calc(2.4 * var(--u)); height: calc(2.4 * var(--u)); border-radius: 50%; background: var(--accent); }
+  button.mode-puce i { position: absolute; top: calc(.6 * var(--u)); right: calc(1 * var(--u)); width: calc(2 * var(--u)); height: calc(2 * var(--u)); border-radius: 50%; background: #14231a; }
+  button.mode-puce.avec { color: #14231a; border-color: #14231a; }
+
+  /* ----- Panneau minuteur et programmes ----- */
+  html.blocage { overflow: hidden; }
+  .feuille { position: fixed; inset: 0; z-index: 40; background: rgba(8,8,10,.62); display: grid; place-items: center; padding: 12px; }
+  .feuille-corps { width: min(100%, 560px); max-height: calc(100svh - 24px); overflow: auto; overscroll-behavior: contain;
+    background: linear-gradient(160deg, #34343a 0%, #232327 70%); color: #ececf0; border-radius: 22px; padding: 16px 16px 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.55), inset 0 1px 1px rgba(255,255,255,.12); }
+  .feuille h2 { margin: 0; font-size: 1.15rem; letter-spacing: .02em; color: #ececf0; text-transform: none; }
+  .feuille h3 { margin: 18px 0 8px; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: #a3a3ad; }
+  .f-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .f-btn { min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; color: #f0f0f4; cursor: pointer;
+    background: linear-gradient(180deg, #46464e 0%, #323238 100%); box-shadow: 0 2px 0 #18181c, inset 0 1px 0 rgba(255,255,255,.16); }
+  .f-btn:active { transform: translateY(1px); }
+  .f-btn:focus-visible, .f-chip:focus-visible, .f-inter:focus-visible, .f-icone:focus-visible, .f-heure:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .f-btn.actif { background: var(--accent); color: var(--accent-texte); }
+  .f-btn.plein { background: var(--accent); color: var(--accent-texte); }
+  .f-btn.petit { min-height: 38px; font-size: .9rem; }
+  .f-fermer { width: 46px; padding: 0; font-size: 1.5rem; line-height: 1; }
+  .f-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .f-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-top: 10px; }
+  .f-liste { display: grid; gap: 8px; margin-top: 10px; }
+  .f-vide { color: #a3a3ad; font-size: .92rem; padding: 4px 0; }
+  .f-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,.06); border-radius: 14px; padding: 10px 12px; }
+  .f-item small { display: block; color: #a3a3ad; }
+  .f-prog { background: rgba(255,255,255,.06); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+  .f-prog.inactif .f-heure-aff, .f-prog.inactif .f-jours, .f-prog.inactif .f-resume { opacity: .45; }
+  .f-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .f-heure-aff { font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; }
+  .f-heure-aff span { font-size: .85rem; font-weight: 700; color: var(--accent); margin-left: 8px; letter-spacing: .04em; }
+  .f-jours { display: flex; gap: 5px; }
+  .f-jours span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700; background: rgba(255,255,255,.08); color: #8d8d97; }
+  .f-jours span.on { background: var(--accent); color: var(--accent-texte); }
+  .f-resume { color: #b4b4be; font-size: .9rem; }
+  .f-actions { display: flex; align-items: center; gap: 8px; }
+  .f-inter { position: relative; width: 52px; height: 30px; border: 0; border-radius: 99px; background: #55555e; cursor: pointer; padding: 0; transition: background .15s; }
+  .f-inter::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .f-inter[aria-checked="true"] { background: var(--ok); }
+  .f-inter[aria-checked="true"]::after { transform: translateX(22px); }
+  .f-icone { width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(255,255,255,.08); color: #ececf0; cursor: pointer; display: grid; place-items: center; font-size: 1.1rem; }
+  .f-form { display: grid; gap: 12px; margin-top: 12px; background: rgba(255,255,255,.05); border-radius: 14px; padding: 12px; }
+  .f-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .f-chip { min-width: 44px; min-height: 44px; border: 2px solid #4a4a53; border-radius: 12px; background: transparent; color: #cfcfd8; font: inherit; font-weight: 700; cursor: pointer; padding: 0 10px; }
+  .f-chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-texte); }
+  .f-heure { min-height: 48px; font: inherit; font-size: 1.2rem; font-weight: 700; color: #ececf0; background: #1a1a1e; border: 2px solid #4a4a53; border-radius: 12px; padding: 0 12px; color-scheme: dark; }
+  .f-sous { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #9a9aa6; margin-top: 4px; }
+  .f-pas { display: flex; align-items: center; gap: 14px; }
+  .f-pas b { min-width: 74px; text-align: center; font-size: 1.3rem; }
+  .f-vents { display: grid; gap: 8px; }
+  .f-vents label { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 8px; font-weight: 700; color: #cfcfd8; }
+  .f-sel { min-height: 44px; border: 2px solid #4a4a53; border-radius: 12px; background: #1b1b20; color: #fff; font: inherit; font-weight: 700; padding: 0 8px; width: 100%; }
+  /* Telephone : rien ne doit depasser du panneau */
+  .feuille-corps, .feuille-corps * { box-sizing: border-box; }
+  .f-form { grid-template-columns: minmax(0, 1fr); }
+  .f-form > *, .f-seg > *, .f-ligne > * { min-width: 0; }
+  .f-form .f-ligne { gap: 8px; }
+  .f-heure { width: 128px; flex: 0 0 auto; padding: 0 8px; font-size: 1.1rem; }
+  .f-seg .f-btn { padding: 0 6px; white-space: nowrap; font-size: .95rem; }
+  .f-chip { min-width: 42px; padding: 0 8px; }
+  .f-sel { min-width: 0; }
+  @media (max-width: 400px) { .f-chip { min-width: 38px; min-height: 42px; padding: 0 6px; } .f-chips { gap: 5px; } }
+  .f-opt { display: grid; gap: 6px; }
+  .f-opt label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .f-opt label input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .f-opt .f-chips.ferme { opacity: .4; }
+  .f-msg { min-height: 1.3em; margin: 10px 0 0; font-size: .9rem; color: #ffb4a8; }
+  @media (prefers-reduced-motion: reduce) { .f-inter, .f-inter::after { transition: none; } }
+  .touche.large b:empty { display: none; }
+  .lune { background: transparent; border: calc(0.4 * var(--u)) solid transparent; border-radius: calc(1.8 * var(--u)); padding: calc(.6 * var(--u)) calc(1.2 * var(--u)); color: #14231a; cursor: pointer; line-height: 0; margin-top: calc(.8 * var(--u)); }
+  .lune { display: inline-flex; align-items: center; gap: calc(1.4 * var(--u)); font-weight: 800; font-size: calc(3.4 * var(--u)); }
+  .lune svg { width: calc(6 * var(--u)); height: calc(6 * var(--u)); fill: none; stroke: #14231a; stroke-width: 1.8; opacity: .35; }
+  .lune.on svg { fill: #14231a; opacity: 1; }
+  .lune span { font-size: calc(2.6 * var(--u)); letter-spacing: .06em; opacity: .4; line-height: 1; }
+  .lune.on span { opacity: 1; }
+  .lune.sel { border-color: #14231a; background: rgba(20,35,26,.1); }
+  .touche.verrou { opacity: .4; }
+  button.mode-puce:disabled { opacity: .45; cursor: not-allowed; }
+  .lune:focus-visible { outline: calc(.8 * var(--u)) solid #14231a; }
+
+  /* ----- Panneau minuteur : meme style que l'ecran LCD de la telecommande ----- */
+  .feuille { background: rgba(8,8,10,.7); }
+  .feuille-corps { background: linear-gradient(180deg, #d3dfcf 0%, #bdcab8 100%); color: #14231a; border-radius: 26px;
+    box-shadow: 0 0 0 9px #26262b, 0 0 0 11px #3a3a42, 0 14px 44px rgba(0,0,0,.6), inset 0 2px 6px rgba(0,0,0,.18); }
+  .feuille h2, .feuille h3 { color: #14231a; }
+  .feuille h3, .f-sous { color: #4d6354; }
+  .f-btn { background: transparent; color: #14231a; border: 2px solid #14231a; box-shadow: none; }
+  .f-btn:active { transform: none; background: rgba(20,35,26,.12); }
+  .f-btn.actif, .f-btn.plein { background: #14231a; color: #cfe0c9; }
+  .f-btn:focus-visible, .f-chip:focus-visible, .f-inter:focus-visible, .f-icone:focus-visible, .f-heure:focus-visible, .f-sel:focus-visible { outline-color: #14231a; }
+  .f-chip { border-color: rgba(20,35,26,.45); color: #14231a; }
+  .f-chip.on { background: #14231a; border-color: #14231a; color: #cfe0c9; }
+  .f-item, .f-prog { background: rgba(20,35,26,.08); }
+  .f-form { background: rgba(20,35,26,.07); }
+  .f-vide, .f-resume, .f-item small { color: #4d6354; }
+  .f-heure-aff span { color: #14231a; opacity: .7; }
+  .f-jours span { background: rgba(20,35,26,.1); color: #4d6354; }
+  .f-jours span.on { background: #14231a; color: #cfe0c9; }
+  .f-inter { background: rgba(20,35,26,.3); }
+  .f-inter[aria-checked="true"] { background: #14231a; }
+  .f-icone { background: rgba(20,35,26,.1); color: #14231a; }
+  .f-heure, .f-sel { background: rgba(255,255,255,.35); color: #14231a; border-color: rgba(20,35,26,.45); color-scheme: light; }
+  .f-vents label { color: #14231a; }
+  .f-pas b { color: #14231a; }
+  .f-msg { color: #7a1d12; }
+
+  .bandeau-secours { width: min(100%, 440px); display: grid; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--alerte); color: #fff; font-weight: 600; font-size: .95rem; }
+  .bandeau-secours a { background: #fff; color: var(--alerte); font-weight: 800; padding: 12px 16px; border-radius: 10px; text-decoration: none; text-align: center; }
+  .bandeau-secours a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .rang-mode { grid-template-columns: 1fr !important; }
+  /* ----- onglet Programmes ----- */
+  .pbloc { width: 100%; display: grid; gap: 12px; }
+  .ptitre { margin: 4px 0 0; font-size: 1.3rem; }
+  .pbloc h2 { margin: 0; font-size: 1.1rem; }
+  .btn { min-height: 46px; padding: 0 16px; border: 1px solid var(--ligne); border-radius: 12px; background: var(--carte); color: var(--texte); font: inherit; font-weight: 700; cursor: pointer; }
+  .btn.plein { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
+  .btn.danger { color: var(--alerte); border-color: var(--alerte); }
+  .btn:focus-visible, .chips button:focus-visible, .cons button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #listeProg { display: grid; gap: 10px; }
+  .pc { background: var(--carte); border: 1px solid var(--ligne); border-radius: 16px; padding: 14px; display: grid; gap: 8px; }
+  .pc.off { opacity: .6; }
+  .pc-tete { display: flex; justify-content: space-between; align-items: center; }
+  .pc-h { font-size: 1.5rem; font-weight: 700; }
+  .pc-j { display: flex; gap: 6px; }
+  .pc-j span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: var(--doux); border: 1px solid var(--ligne); }
+  .pc-j span.on { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
+  .pc-m { color: var(--doux); }
+  .sw { position: relative; width: 50px; height: 30px; display: inline-block; }
+  .sw input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .sw-p { position: absolute; inset: 0; border-radius: 15px; background: var(--ligne); transition: background .2s; pointer-events: none; }
+  .sw-p::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .sw input:checked + .sw-p { background: var(--accent); }
+  .sw input:checked + .sw-p::after { transform: translateX(20px); }
+  .sw input:focus-visible + .sw-p { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #pForm { background: var(--carte); border: 1px solid var(--ligne); border-radius: 16px; padding: 14px; display: grid; gap: 12px; }
+  .pch { display: grid; gap: 6px; font-size: .85rem; color: var(--doux); }
+  .pch input { min-height: 44px; padding: 0 10px; border: 1px solid var(--ligne); border-radius: 10px; background: var(--fond); color: var(--texte); font: inherit; font-size: 1rem; }
+  .pl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--ligne); border-radius: 12px; background: var(--fond); color: var(--texte); font: inherit; font-weight: 700; cursor: pointer; }
+  .chips button.on { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
+  .cons { display: flex; align-items: center; gap: 16px; }
+  .cons button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--ligne); background: var(--fond); color: var(--texte); font-size: 1.5rem; cursor: pointer; }
+  .cons b { font-size: 1.5rem; min-width: 60px; text-align: center; color: var(--texte); }
+  @media (min-width: 700px) {
+    #pg_prog { max-width: 980px; }
+    #listeProg { grid-template-columns: repeat(2, 1fr); }
+    #pForm { grid-template-columns: 1fr 1fr; }
+    #pForm > h2, #pForm > .pmsg, #pForm > .btn, #pForm > .pl2:last-of-type { grid-column: 1 / -1; }
+    .pc-h { font-size: 1.8rem; }
+  }
+  @media (min-width: 1100px) { #listeProg { grid-template-columns: repeat(3, 1fr); } }
+  .pmsg { margin: 0; color: var(--alerte); min-height: 1.2em; font-size: .9rem; }
+  /* ----- onglets Exterieur et Reglages ----- */
+  .ext-haut { text-align: center; }
+  .ext-t { font-size: 3.4rem; font-weight: 800; line-height: 1.1; }
+  .ext-c { color: var(--doux); }
+  .ext-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ext-v { font-size: 1.5rem; font-weight: 700; }
+  .ext-h2 { margin: 6px 0 0; font-size: 1rem; color: var(--doux); text-transform: uppercase; letter-spacing: .08em; }
+  .ext-heures { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .eh { flex: none; width: 76px; background: var(--carte); border: 1px solid var(--ligne); border-radius: 14px; padding: 8px 4px; display: grid; gap: 2px; justify-items: center; text-align: center; }
+  .eh-t { font-size: 1.2rem; font-weight: 700; }
+  .eh-p { color: #3b82c4; font-size: .8rem; min-height: 1em; }
+  .eh-c { color: var(--doux); font-size: .7rem; line-height: 1.15; }
+  .ext-jours { display: grid; gap: 8px; }
+  .ej { display: grid; grid-template-columns: 70px 1fr auto 52px; align-items: center; gap: 8px; padding: 10px 14px; }
+  .ej-c { color: var(--doux); font-size: .85rem; }
+  .ej-t { font-weight: 700; }
+  .ej-p { color: #3b82c4; text-align: right; font-size: .85rem; }
+  .infos { margin: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 14px; align-items: baseline; }
+  .infos dt { color: var(--doux); }
+  .infos dd { margin: 0; text-align: right; font-weight: 600; white-space: nowrap; }
+  @media (min-width: 700px) {
+    #pg_ext, #pg_reg, #pg_aide { max-width: 980px; }
+    .ext-grille { grid-template-columns: repeat(5, 1fr); }
+    .ext-jours { grid-template-columns: 1fr 1fr; }
+    .ext-t { font-size: 4.2rem; }
+  }
+  /* ----- Exterieur, version illustree ----- */
+  .ext-hero { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 22px 16px; border-radius: 22px; color: #fff; background: linear-gradient(135deg,#7d8da0,#5b6b7e); }
+  .ext-ico { width: 84px; height: 84px; flex: none; }
+  .ext-ico svg, .eh-i svg, .ej-i svg { width: 100%; height: 100%; display: block; }
+  .ext-hero .ext-t { font-size: 4rem; font-weight: 800; line-height: 1; color: #fff; }
+  .ext-hero .ext-c { color: rgba(255,255,255,.88); margin-top: 4px; }
+  .ec .pc-m { display: flex; align-items: center; gap: 6px; font-size: .78rem; letter-spacing: .06em; }
+  .ec-i, .pi { width: 20px; height: 20px; display: inline-block; flex: none; }
+  .eh { width: 74px; }
+  .eh-i { width: 40px; height: 40px; }
+  .ej { grid-template-columns: 40px minmax(0,1.3fr) 34px minmax(60px,1fr) 34px 46px; gap: 8px; }
+  .ej-i { width: 36px; height: 36px; }
+  .ej-n { display: grid; min-width: 0; }
+  .ej-n small { color: var(--doux); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ej-mn { color: #4a86c8; font-weight: 700; text-align: right; }
+  .ej-mx { font-weight: 700; }
+  .ej-b { position: relative; height: 6px; border-radius: 3px; background: var(--ligne); }
+  .ej-b i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg,#4aa3ff,#f5b021); }
+  @media (min-width: 700px) { .ext-hero .ext-t { font-size: 5rem; } .ext-ico { width: 110px; height: 110px; } }
+  .av summary { cursor: pointer; }
+  .av .infos { margin-top: 10px; }
+  .champ { min-height: 44px; padding: 0 10px; border: 1px solid var(--ligne); border-radius: 10px; background: var(--fond); color: var(--texte); font: inherit; font-size: 1rem; }
+  .jr { display: grid; gap: 4px; max-height: 420px; overflow-y: auto; }
+  .jr-j { margin-top: 8px; color: var(--doux); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+  .jr-l { display: grid; grid-template-columns: 46px 1fr auto; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--ligne); }
+  .jr-h { color: var(--doux); font-variant-numeric: tabular-nums; }
+  .jr-q { color: var(--accent); font-size: .8rem; font-weight: 700; }
+  .ptete { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .aide-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: 1.2rem; font-weight: 800; cursor: pointer; flex: none; }
+  .aide-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #pg_aide .ptete { justify-content: flex-start; }
+  #pg_aide .btn { min-height: 40px; padding: 0 12px; }
+  .aide { display: block; }
+  .aide summary { cursor: pointer; min-height: 32px; }
+  .aide p { margin: 8px 0 0; }
+  .mode-l { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--ligne); }
+  .mode-l:last-of-type { border-bottom: 0; }
+  .mode-l b { display: inline-block; text-align: center; padding: 6px 0; border-radius: 10px; background: #14231a; color: #cfe0c9; font-size: .85rem; letter-spacing: .06em; }
+  .mode-l small { display: block; color: var(--texte); font-size: .95rem; margin-top: 6px; }
+  .det { margin-top: 10px; padding: 10px 16px; min-height: 44px; border-radius: 12px; border: 2px solid var(--ligne); background: var(--carte); color: var(--texte); font: inherit; font-weight: 700; cursor: pointer; }
+  dialog.fen { width: min(560px, 94vw); max-height: 88vh; border: 0; border-radius: 18px; padding: 0; background: var(--carte); color: var(--texte); box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  dialog.fen::backdrop { background: rgba(0,0,0,.55); }
+  dialog.fen .corps { padding: 18px 20px; overflow-y: auto; max-height: 88vh; }
+  dialog.fen h2 { margin: 0 0 8px; font-size: 1.2rem; }
+  dialog.fen h3 { font-size: 1rem; margin: 14px 0 6px; }
+  dialog.fen ul { margin: 0; padding-left: 20px; }
+  dialog.fen .tech { background: rgba(127,127,127,.12); border-radius: 12px; padding: 10px 14px; margin-top: 14px; font-size: .92rem; }
+  dialog.fen .tech h3 { margin-top: 0; }
+  dialog.fen .fermer { width: 100%; margin-top: 16px; padding: 12px; border-radius: 12px; border: 0; background: #14231a; color: #cfe0c9; font: inherit; font-weight: 700; min-height: 48px; cursor: pointer; }
+  .aide .note { color: var(--doux); font-size: .9rem; }
+</style>
+<script>try{var t=localStorage.getItem('poele-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body>
+<main id="pg_poele">
+  <div class="bandeau-secours" id="bandeauSecours" role="alert" hidden>
+    <span>La carte du poêle ne répond pas. Vérifie qu’elle est allumée et connectée au Wi-Fi.</span>
+  </div>
+  <div class="cadre">
+  <div class="appareil" id="appareil">
+    <div class="tete"><span>MCZ</span><span class="horloge" id="horloge" aria-label="Date et heure"></span><span class="lien" id="lien"><i></i><span id="texteLien">ESP32</span></span></div>
+
+    <div class="ecran eteint" id="ecran" aria-live="polite">
+      <div class="modes" id="modes">
+        <button class="mode-puce" type="button" data-m="MAN" aria-label="Mode MAN">MAN</button>
+        <button class="mode-puce" type="button" data-m="AUTO" aria-label="Mode AUTO">AUTO</button>
+        <button class="mode-puce" type="button" data-m="ECO" aria-label="Mode ECO">ECO</button>
+      </div>
+      <div class="centre vif-zone">
+        <div>
+          <div class="etiq">AMBIANCE</div>
+          <div class="grand" id="tAmb">--,-<sup>°C</sup></div>
+        </div>
+        <div id="blocCons">
+          <div class="etiq">CONSIGNE</div>
+          <div class="moyen" id="tCons">--,-<sup>°C</sup></div>
+          <button class="lune" id="lune" type="button" aria-label="Mode nuit : flamme 1, le poêle coupe les ventilos" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><span id="luneTxt"></span></button>
+        </div>
+      </div>
+      <div class="prochain" id="prochain" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span id="prochainTxt"></span>
+      </div>
+      <div class="bas vif">
+        <div>
+          <div class="etiq" id="flammeEtiq">FLAMME</div>
+          <div class="barres" id="barres"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div>
+          <div class="etiq">VENTILOS</div>
+          <div class="vents" id="vents">
+            <button class="vent-l" type="button" data-v="1" aria-label="Ventilateur 1"><small>V1</small><span class="vb"><i></i><i></i><i></i><i></i><i></i></span><em>–</em></button>
+            <button class="vent-l" type="button" data-v="2" aria-label="Ventilateur 2"><small>V2</small><span class="vb"><i></i><i></i><i></i><i></i><i></i></span><em>–</em></button>
+            <button class="vent-l" type="button" data-v="3" aria-label="Ventilateur 3"><small>V3</small><span class="vb"><i></i><i></i><i></i><i></i><i></i></span><em>–</em></button>
+          </div>
+        </div>
+      </div>
+      <div class="alerte-ecran" id="alerteEcran" hidden>ESP32 hors ligne<br>Les ordres attendent son retour.</div>
+    </div>
+
+    <div class="clavier">
+      <button class="touche signe" id="kMoins" type="button" aria-label="Diminuer">−</button>
+      <button class="touche power" id="kPower" type="button" aria-label="Marche ou arrêt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+      </button>
+      <button class="touche signe" id="kPlus" type="button" aria-label="Augmenter">+</button>
+    </div>
+
+    <div class="rang-mode">
+      <button class="touche large" id="kMode" type="button" aria-label="SLEEP : arrêt programmé"><small>SLEEP</small><b id="kModeVal"></b><i id="pointTimer" hidden></i></button>
+      <button class="touche large" id="kVent" type="button" aria-label="Choisir un ventilateur" aria-pressed="false"><small>VENTILO</small><b id="kVentVal"></b></button>
+    </div>
+
+  </div>
+  </div>
+  <p class="note" id="aide"></p>
+</main>
+<main id="pg_prog" hidden>
+  <div class="pbloc">
+    <h1 class="ptitre">Programmes</h1>
+    <div id="listeProg"></div>
+    <button class="btn plein" id="pAjout" type="button">Ajouter un programme</button>
+    <p class="pmsg" id="pMsg" role="status"></p>
+    <div id="pForm" hidden>
+      <h2 id="eTitre">Programme</h2>
+      <label class="pch">Nom<input id="eNom" type="text" maxlength="13" autocomplete="off" placeholder="PROG"></label>
+      <div class="pl2"><label class="pch">Début<input id="eH1" type="time" value="07:00"></label><label class="pch">Fin<input id="eH2" type="time" value="09:00"></label></div>
+      <div class="pch">Jours<div class="chips" id="eJours"></div></div>
+      <div class="pch">Mode<div class="chips" id="eMode"></div></div>
+      <div class="pch">Consigne<div class="cons"><button type="button" id="eMoins" aria-label="Diminuer">−</button><b id="eCons">21°</b><button type="button" id="ePlus" aria-label="Augmenter">+</button></div></div>
+      <div class="pch" id="eFlBloc">Flamme (en MAN)<div class="chips" id="eFl"></div></div>
+      <div class="pch">Ventilateur 1<div class="chips" id="eV0"></div></div>
+      <div class="pch">Ventilateur 2<div class="chips" id="eV1"></div></div>
+      <div class="pch">Ventilateur 3<div class="chips" id="eV2"></div></div>
+      <p class="pch" style="margin:0">A = automatique, — = ne pas toucher.</p>
+      <p class="pmsg" id="eMsg" role="status"></p>
+      <div class="pl2"><button class="btn" id="eAnnuler" type="button">Annuler</button><button class="btn plein" id="eOk" type="button">Enregistrer</button></div>
+      <button class="btn danger" id="eSup" type="button">Supprimer</button>
+    </div>
+  </div>
+</main>
+
+
+
+<div class="feuille" id="feuille" role="dialog" aria-modal="true" aria-labelledby="feuilleTitre" hidden>
+  <div class="feuille-corps" id="feuilleCorps">
+    <div class="f-tete">
+      <h2 id="feuilleTitre">SLEEP</h2>
+      <button class="f-btn f-fermer" id="fFermer" type="button" aria-label="Fermer">&times;</button>
+    </div>
+    <h3>Le poêle s'éteint à l'heure choisie</h3>
+    <div class="f-ligne"><input class="f-heure" id="sHeure" type="time" value="23:30" aria-label="Heure d'arrêt"></div>
+    <div class="f-seg" style="margin-top:12px">
+      <button class="f-btn" id="sOff" type="button">Annuler le SLEEP</button>
+      <button class="f-btn plein" id="sOn" type="button">Activer</button>
+    </div>
+    <p class="f-msg" id="fMsg" role="status"></p>
+  </div>
+</div>
+
+<main id="pg_ext" hidden>
+  <div class="pbloc">
+    <h1 class="ptitre">Extérieur</h1>
+    <div class="ext-hero" id="extHero"><div class="ext-ico" id="extIco"></div><div class="ext-bloc"><div class="ext-t" id="extT">--</div><div class="ext-c" id="extC"></div></div></div>
+    <div class="ext-grille" id="extGrille"></div>
+    <h2 class="ext-h2">Heure par heure</h2>
+    <div class="ext-heures" id="extHeures"></div>
+    <h2 class="ext-h2">7 prochains jours</h2>
+    <div class="ext-jours" id="extJours"></div>
+    <p class="pmsg" id="extMsg" role="status"></p>
+  </div>
+</main>
+
+<main id="pg_reg" hidden>
+  <div class="pbloc">
+    <div class="ptete"><h1 class="ptitre">Réglages</h1><button class="aide-btn" id="bAide" type="button" aria-label="Aide" title="Aide">?</button></div>
+    <div class="pc"><strong>Thème de la page</strong><div class="chips" id="rTheme"></div></div>
+    <div class="pc"><strong>Carte du poêle</strong><dl class="infos" id="rInfos"></dl></div>
+    <details class="pc av"><summary><strong>Avancé</strong></summary><dl class="infos" id="rAvance"></dl></details>
+    <div class="pc"><strong>Cet appareil</strong><div class="pc-m">Ce nom apparaît dans le journal à côté de chaque ordre envoyé d'ici.</div>
+      <input id="rNom" type="text" maxlength="9" autocomplete="off" aria-label="Nom de cet appareil" class="champ"></div>
+    <div class="pc"><strong>Journal</strong><div class="jr" id="rJournal"></div></div>
+    <div class="pc"><strong>Redémarrage</strong><div class="pc-m">Redémarre la carte du poêle. Elle revient en une minute environ.</div>
+      <button class="btn danger" id="rReboot" type="button">Redémarrer la carte</button><p class="pmsg" id="rMsg" role="status"></p></div>
+  </div>
+</main>
+
+<main id="pg_aide" hidden>
+  <div class="pbloc">
+    <h1 class="ptitre">Aide</h1>
+
+    <details class="pc aide" open><summary><strong>Quel mode choisir ?</strong></summary>
+      <p class="note">Le mode actif est allumé sur la télécommande. Pour en changer, touche simplement MAN, AUTO ou ECO.</p>
+      <div class="mode-l"><b>MAN</b><div><strong>Manuel : tu choisis la puissance du feu.</strong>
+        <small>À quoi ça sert : chauffer fort tout de suite, ou garder une puissance précise.</small>
+        <small>Comment : touche + ou − pour régler la flamme de 1 (douce) à 5 (forte).</small>
+        <small>Bon à savoir : le poêle garde cette puissance, même si la pièce devient trop chaude.</small>
+        <button class="det" type="button" data-d="d-man">Détails du mode</button></div></div>
+      <div class="mode-l"><b>AUTO</b><div><strong>Automatique : tu choisis la température de la pièce.</strong>
+        <small>À quoi ça sert : c'est le mode de tous les jours. Tu n'as plus rien à surveiller.</small>
+        <small>Comment : touche + ou − pour régler la température voulue (la « consigne »). Le poêle ajuste sa puissance tout seul pour l'atteindre, puis la garder.</small>
+        <small>Bon à savoir : le poêle ne s'éteint pas, il baisse seulement la flamme. Touche « Détails du mode » pour tout savoir.</small>
+        <button class="det" type="button" data-d="d-auto">Détails du mode</button></div></div>
+      <div class="mode-l"><b>ECO</b><div><strong>Économique : comme AUTO, mais le poêle s'arrête quand il fait assez chaud.</strong>
+        <small>À quoi ça sert : économiser des granulés et avoir du silence pendant les pauses.</small>
+        <small>Comment : touche ECO, puis règle la température voulue avec + et −.</small>
+        <small>Ce qui se passe : quand la température voulue est tenue pendant 20 minutes, le poêle s'éteint et reste en veille (son afficheur clignote « On », les ventilateurs finissent de refroidir pendant une dizaine de minutes). Il se rallume tout seul quand la pièce perd 2 °C, au moins 5 minutes après l'arrêt, sans aucun bip. C'est normal, ce n'est pas une panne.</small>
+        <small>Bon à savoir : si la maison est mal isolée, la pièce refroidit vite et le poêle ne s'arrête jamais.</small>
+        <button class="det" type="button" data-d="d-eco">Détails du mode</button></div></div>
+      <p class="note">En AUTO et ECO, la température vient de la sonde reliée à la carte. Sans mesure valide, l'écran affiche « --.- » et le thermostat n'envoie rien.</p>
+    </details>
+
+    <details class="pc aide"><summary><strong>Mode nuit : la lune (NO AIR)</strong></summary>
+      <p><strong>À quoi ça sert :</strong> dormir au calme. La flamme passe à 1 et, 5 minutes plus tard, les 3 ventilateurs s'arrêtent.</p>
+      <p>Pendant ce temps, les autres réglages sont verrouillés pour éviter une erreur. Disponible en MAN et en AUTO.</p>
+      <p><strong>Pour revenir :</strong> touche de nouveau la lune. La flamme et les ventilateurs d'avant sont remis.</p>
+      <p class="note">La chaleur est plus faible la nuit : flamme au minimum et ventilateurs coupés. C'est le principe de la touche NO AIR de la télécommande d'origine.</p>
+    </details>
+
+    <details class="pc aide"><summary><strong>SLEEP et programmes</strong></summary>
+      <p><strong>SLEEP :</strong> touche SLEEP, choisis une heure, puis « Activer ». Le poêle s'éteint à cette heure. « Annuler le SLEEP » le retire.</p>
+      <p><strong>Programmes :</strong> dans l'onglet Programmes, « Ajouter un programme ». Choisis le nom, l'heure de début et de fin, les jours, le mode, la consigne, et pour finir la flamme et les 3 ventilateurs. À l'heure de début le poêle s'allume avec ces réglages, à l'heure de fin il s'éteint.</p>
+      <p>Chaque programme a un interrupteur : tu peux le couper sans le supprimer, par exemple pendant les vacances.</p>
+      <p class="note">Les programmes et le SLEEP sont exécutés par la carte elle-même, sans téléphone ni ordinateur. Il faut seulement que l'heure de la carte soit juste (voir Réglages).</p>
+    </details>
+
+    <details class="pc aide"><summary><strong>Les touches et l'écran</strong></summary>
+      <p><strong>Bouton orange :</strong> allume ou éteint le poêle. <strong>+ et − :</strong> règlent la flamme (MAN) ou la température voulue (AUTO et ECO). <strong>VENTILO :</strong> choisis V1, V2 ou V3 puis règle son niveau, de 0 (arrêté) à 5, ou A pour automatique.</p>
+      <p><strong>AMBIANCE :</strong> la température de la pièce. <strong>CONSIGNE :</strong> la température voulue. <strong>Barres :</strong> la puissance de 1 à 5. <strong>V1, V2, V3 :</strong> les ventilateurs.</p>
+      <p>Un ventilateur sur A suit la flamme : flamme 1, niveau 1 ; flamme 2, niveau 2 ; flamme 3 à 5, niveau 3. Des ventilateurs trop bas limitent la flamme et la pièce chauffe mal.</p>
+      <p class="note">Le poêle ne répond pas à la télécommande : l'écran montre ce qui a été envoyé, pas ce que le poêle confirme.</p>
+    </details>
+
+    <details class="pc aide"><summary><strong>Extérieur et réglages</strong></summary>
+      <p><strong>Extérieur :</strong> température, humidité, pression et qualité de l'air de la station du jardin, avec les prévisions heure par heure et sur 7 jours.</p>
+      <p><strong>Réglages :</strong> le thème clair ou sombre de cette page, l'heure et la version de la carte, le nom de cet appareil, le journal et le redémarrage de la carte.</p>
+      <p><strong>Le journal</strong> montre ce qui s'est passé et qui l'a fait : l'écran du poêle, un appareil (son nom et la fin de son adresse), un programme (Auto) ou la carte elle-même.</p>
+      <p><strong>Avancé</strong> : la mémoire libre, la température de la puce et le nombre de démarrages, utiles en cas de problème.</p>
+    </details>
+
+    <details class="pc aide"><summary><strong>Codes d'erreur du poêle</strong></summary>
+      <p class="note">En cas de problème, le poêle s'arrête et affiche un code (A et un nombre) sur son panneau arrière. Pour effacer l'alarme : attends que le poêle soit froid et le problème réglé, puis éteins avec OFF. Si le code reste, mets le sélecteur arrière sur OFF jusqu'à ce qu'il disparaisse, remets-le sur REMOTE, puis rallume.</p>
+      <p><strong>A01</strong> : le feu ne s'allume pas. Vérifie les granulés, le creuset (propre et bien en place) et la résistance d'allumage.</p>
+      <p><strong>A02</strong> : le feu s'est éteint tout seul. Souvent le réservoir est vide.</p>
+      <p><strong>A03</strong> : poêle trop chaud. Laisse refroidir puis efface avec OFF.</p>
+      <p><strong>A04</strong> : fumées trop chaudes. Laisse refroidir, vérifie la sortie des fumées et les granulés.</p>
+      <p><strong>A05</strong> : conduit bouché, vent fort ou porte ouverte.</p>
+      <p><strong>A06</strong> : l'air de combustion n'arrive pas assez. Nettoie le creuset, le conduit et l'arrivée d'air.</p>
+      <p><strong>A08</strong> : le ventilateur d'extraction des fumées ne tourne pas bien. Si l'alarme revient, service après-vente.</p>
+      <p><strong>A09, A10, A11, A13</strong> : sonde des fumées, résistance d'allumage, vis des granulés ou carte électronique défectueuse. Appelle le service après-vente.</p>
+      <p><strong>A12</strong> : plus de signal de télécommande depuis plus de 3 heures. Le poêle continue avec le dernier réglage, l'alarme disparaît au prochain signal.</p>
+      <p><strong>A14</strong> : une sonde est en panne. Le poêle continue, seul un avertissement s'affiche.</p>
+      <p><strong>SER</strong> : entretien à faire par un technicien.</p>
+      <p class="note">Liste tirée de la notice MCZ Club AIR. Si un code revient ou n'est pas dans la liste, appelle un installateur MCZ.</p>
+    </details>
+
+    <details class="pc aide"><summary><strong>Si quelque chose ne va pas</strong></summary>
+      <p><strong>La page ne répond plus :</strong> vérifie que le téléphone est sur le Wi-Fi de la maison, et que l'écran du poêle est allumé.</p>
+      <p><strong>La carte a perdu son Wi-Fi :</strong> sur l'écran, ouvre Réglages puis Wi-Fi et suis les étapes pour la reconnecter avec ton téléphone.</p>
+      <p><strong>Le poêle ne chauffe pas assez :</strong> mets les ventilateurs en A et vérifie que la consigne est plus haute que la température de la pièce.</p>
+      <p><strong>Il reste au minimum :</strong> la consigne est probablement trop basse.</p>
+      <p><strong>La température affiche « --.- » :</strong> la sonde ne donne plus de mesure (câble, branchement). Le thermostat est alors en pause.</p>
+      <p><strong>Un redémarrage inattendu :</strong> regarde le journal, la cause du démarrage y est notée.</p>
+    </details>
+  </div>
+</main>
+
+<nav class="menu" aria-label="Navigation">
+  <a href="#poele" data-o="poele" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.2 1.4 1 2.2 1.8 2.2C10.3 8 11 5.5 12 3z"/></svg>
+    Poêle</a>
+  <a href="#prog" data-o="prog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+    Programmes</a>
+  <a href="#ext" data-o="ext">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    Extérieur</a>
+  <a href="#reg" data-o="reg">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+    Réglages</a>
+  <a href="#aide" data-o="aide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7"/><path d="M12 17h.01"/></svg>
+    Aide</a>
+</nav>
+
+<dialog class="fen" id="d-man"><div class="corps">
+  <h2>Mode MAN (manuel)</h2>
+  <p><strong>Tu choisis toi-même la puissance du feu, de 1 à 5. Le poêle la garde.</strong></p>
+  <h3>En pratique</h3>
+  <ul>
+    <li>Touche + ou − pour régler la flamme : 1 = petit feu discret, 5 = feu à fond qui chauffe vite.</li>
+    <li>Le poêle <strong>ne tient pas compte de la température de la pièce</strong> : si elle devient trop chaude, il continue pareil. C'est à toi de baisser la flamme.</li>
+    <li>Idéal pour chauffer fort au démarrage, puis passer en AUTO. Idéal aussi pour garder une puissance précise.</li>
+    <li>La consigne (température voulue) n'existe pas en MAN : elle disparaît de l'écran.</li>
+  </ul>
+  <h3>La flamme que tu vois</h3>
+  <ul>
+    <li>La flamme réelle suit ton réglage avec <strong>2 à 5 minutes de retard</strong> : c'est normal, ne reparamètre pas tout de suite.</li>
+    <li>Le poêle a ses propres sécurités (surchauffe, fumées) et s'arrête seul en cas de problème, même en MAN.</li>
+  </ul>
+  <h3>Les ventilateurs</h3>
+  <ul>
+    <li>Les 3 ventilateurs (V1, V2, V3) soufflent la chaleur dans la pièce. Chacun se règle de 0 (arrêté) à 5 (fort).</li>
+    <li>Un ventilateur sur <strong>A</strong> (automatique) suit la flamme : doux quand elle est petite, fort quand elle est grande.</li>
+    <li>Avec des ventilateurs très bas, la chaleur sort peu : la pièce chauffe moins vite, même flamme à fond.</li>
+  </ul>
+  <h3>Les autres fonctions disponibles en MAN</h3>
+  <ul>
+    <li><strong>Mode nuit (lune, NO AIR)</strong> : flamme à 1 et ventilateurs coupés au bout de 5 minutes.</li>
+    <li><strong>SLEEP</strong> et <strong>programmes</strong> de la semaine.</li>
+  </ul>
+  <div class="tech"><h3>Côté technique</h3>
+    <p>La trame radio contient le mode, la puissance de flamme (1 à 5) et les 3 ventilateurs. En MAN la flamme réelle suit directement la puissance envoyée. La carte envoie la trame quand tu changes un réglage, avec un bip du poêle pour confirmer.</p></div>
+  <button class="fermer" type="button">Fermer</button>
+</div></dialog>
+
+<dialog class="fen" id="d-auto"><div class="corps">
+  <h2>Mode AUTO (automatique)</h2>
+  <p><strong>Tu choisis la température de la pièce (la consigne). Le poêle règle sa puissance tout seul.</strong></p>
+  <p><strong>Réglage conseillé :</strong> mode AUTO, les 3 ventilateurs sur <strong>A</strong>, et la température que tu veux dans la pièce.</p>
+  <h3>Ce que fait le poêle, minute par minute</h3>
+  <ul>
+    <li><strong>Pièce plus froide que la consigne</strong> (même d'un seul degré) : la puissance monte d'un cran par minute, jusqu'à 5. Il faut donc 4 minutes pour passer de 1 à 5.</li>
+    <li><strong>Pièce à la consigne ou plus chaude</strong> : la puissance baisse d'un cran par minute, jusqu'à 1. <strong>Le poêle ne s'éteint pas</strong> : il tourne au minimum.</li>
+    <li>Mettre une consigne beaucoup plus haute ne chauffe <strong>pas plus vite</strong> : la puissance monte toujours d'un cran par minute.</li>
+  </ul>
+  <h3>La flamme que tu vois</h3>
+  <ul>
+    <li>Sur l'écran, les barres montrent la <strong>puissance maximale demandée au poêle</strong> à cet instant, pas la flamme réelle. Elle monte et descend toute seule, d'un cran par minute.</li>
+    <li>La flamme réelle <strong>suit avec 2 à 5 minutes de retard</strong> la puissance demandée. C'est normal.</li>
+    <li>Même si 5 est affiché, la vraie flamme peut rester petite : le poêle la règle lui-même avec ses sondes et ses sécurités. Tu peux la voir monter et descendre un peu, même quand rien ne change. Ce n'est pas une panne.</li>
+  </ul>
+  <h3>Les ventilateurs décident de la flamme maximale</h3>
+  <ul>
+    <li><strong>Ventilateurs bas (par exemple 1, 0 et 1)</strong> : ils retiennent la flamme. Elle reste petite, avec des va-et-vient, même si la pièce est froide. La pièce chauffe mal.</li>
+    <li><strong>Ventilateurs à 5</strong> : la flamme monte à fond, mais c'est bruyant, y compris quand la pièce est chaude.</li>
+    <li><strong>Ventilateurs en A</strong> : ils suivent la flamme. Forts quand la flamme est grande, doux quand elle est petite. C'est le meilleur réglage en AUTO.</li>
+  </ul>
+  <h3>La température</h3>
+  <ul>
+    <li>La température est comparée en <strong>degrés entiers</strong> : 20,9 compte comme 20. La télécommande d'origine n'affiche pas de virgule. Cette page l'affiche pour que tu voies mieux.</li>
+    <li>La télécommande d'origine utilise la température de l'endroit où elle se trouve. Ici, c'est la sonde reliée à la carte qui mesure. Si elle ne donne plus de mesure, l'écran affiche « --.- » et le thermostat s'arrête.</li>
+  </ul>
+  <h3>Si le poêle ne se comporte pas comme prévu</h3>
+  <ul>
+    <li><strong>La pièce ne chauffe pas :</strong> vérifie les ventilateurs (mets-les en A) et que la consigne est plus haute que la température de la pièce.</li>
+    <li><strong>Le poêle reste au minimum :</strong> la consigne est probablement trop basse. Monte-la.</li>
+    <li><strong>Il chauffe à fond sans s'arrêter :</strong> la consigne est trop haute, ou la pièce met du temps à chauffer. Baisse-la près de la température voulue.</li>
+  </ul>
+  <h3>Pour être rassuré</h3>
+  <ul>
+    <li>Le poêle a ses propres sécurités (surchauffe, fumées) et s'arrête seul en cas de problème.</li>
+    <li>Une consigne plus haute ne chauffe pas plus vite. Une consigne proche de la température voulue suffit.</li>
+    <li>Le mode nuit (lune, NO AIR) est disponible en AUTO : flamme à 1, et ventilateurs coupés au bout de 5 minutes.</li>
+  </ul>
+  <div class="tech"><h3>Côté technique</h3>
+    <p>La consigne et la température ne passent pas par la radio : seul le niveau de puissance (1 à 5) est envoyé. Le thermostat de la carte envoie ce niveau, un cran par minute au maximum, et renvoie la trame toutes les 20 minutes si rien ne change (en silence, sans bip). Sans signal pendant 3 heures le poêle affiche A12 mais continue avec le dernier réglage.</p>
+    <p>Ces règles ont été mesurées sur un poêle MCZ Musa avec la télécommande d'origine. Les durées (un cran par minute, retard de la flamme) sont des mesures, elles peuvent varier un peu.</p></div>
+  <button class="fermer" type="button">Fermer</button>
+</div></dialog>
+
+<dialog class="fen" id="d-eco"><div class="corps">
+  <h2>Mode ECO (économique)</h2>
+  <p><strong>Comme AUTO, mais le poêle s'arrête quand il fait assez chaud.</strong></p>
+  <h3>En pratique</h3>
+  <ul>
+    <li>Tu règles la température voulue avec + et −. Tant que la pièce est plus froide, le poêle monte sa puissance d'un cran par minute, comme en AUTO.</li>
+    <li>Quand la pièce est à la température voulue ou plus chaude, la puissance baisse d'un cran par minute, jusqu'à 1.</li>
+    <li>Quand cette température est tenue pendant <strong>20 minutes</strong>, le poêle s'éteint et reste en veille. C'est normal.</li>
+    <li>Pendant la veille, l'afficheur du poêle clignote « On » et les ventilateurs tournent encore une dizaine de minutes pour évacuer la chaleur. Il n'y a plus de flamme ni de braise.</li>
+    <li>Il se rallume tout seul quand la pièce perd <strong>2 °C</strong>, au moins <strong>5 minutes</strong> après l'arrêt, sans bip.</li>
+    <li>Avantage : moins de granulés, du silence pendant les pauses. Chaque rallumage consomme un peu d'électricité et de granulés : c'est surtout intéressant quand les pauses sont longues (demi-saison, maison bien isolée).</li>
+    <li>Si la maison est mal isolée, la pièce refroidit vite : le poêle s'arrête peu, ou se rallume au bout de 5 minutes.</li>
+  </ul>
+  <div class="tech"><h3>Côté technique</h3>
+    <p>Mesuré avec la télécommande d'origine : la trame radio d'ECO est la même que celle d'AUTO, avec le mode ECO et la puissance. Pour l'arrêt, la télécommande envoie ECO avec une puissance de <strong>0</strong>, sans bip, environ 20 minutes après que la consigne est tenue. Pour le rallumage, elle envoie ECO avec une puissance de 3 (sans bip), environ une minute après que la température a baissé de 2 °C ; la puissance remonte ensuite d'un cran par minute, comme en AUTO.</p>
+    <p>La carte reproduit ces règles : elle compare la température de la sonde (sans la virgule) à la consigne, compte les 20 minutes et envoie les mêmes trames. La consigne et la température ne passent pas par la radio.</p></div>
+  <button class="fermer" type="button">Fermer</button>
+</div></dialog>
+
+<script>
+const el = id => document.getElementById(id);
+let apresTimer = false, etat = null, consigne = 20, enAttente = {}, selVent = 0, selTimer = null;
+
+function nomAppareil() {
+  let n = ''; try { n = localStorage.getItem('poele-nom') || ''; } catch (x) {}
+  if (!n) { const u = navigator.userAgent; n = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Android' : 'Tablette') : /Windows/.test(u) ? 'PC' : /Mac/.test(u) ? 'Mac' : 'Web'; }
+  return n.normalize('NFD').replace(/[^ -~]/g, '').slice(0, 9);
+}
+async function post(url, donnees) {
+  const rep = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'poele', 'X-Appareil': nomAppareil() }, body: JSON.stringify(donnees || {}) });
+  return rep.ok;
+}
+const fmt = v => v.toFixed(1).replace('.', ',');
+const niveau = v => (v === null || v === undefined) ? '–' : (v === 6 ? 'A' : String(v));
+
+function afficher() {
+  const e = etat; if (!e) return;
+  const allume = e.poele === 'allume';
+  const att = {};
+  e.commandes.forEach(c => { if ((c.statut === 'attente' || c.statut === 'envoi') && !(c.type in att)) att[c.type] = c.valeur; });
+  const val = t => (t in att ? Number(att[t]) : e[t]);
+  const mode = ('mode' in att) ? att.mode : e.mode;
+  const marche = ('marche' in att) ? att.marche === 'on' : allume;
+
+  el('lien').className = 'lien ' + (e.esp_connecte ? 'ok' : 'hors');
+  el('texteLien').textContent = e.esp_connecte ? '' : 'ESP32 hors ligne';
+  el('alerteEcran').hidden = e.esp_connecte;
+  el('ecran').classList.toggle('eteint', !marche);
+  el('kPower').classList.toggle('on', marche);
+  el('kPower').setAttribute('aria-pressed', marche);
+
+  document.querySelectorAll('.mode-puce').forEach(p => p.classList.toggle('actif', !apresTimer && p.dataset.m === mode));
+  majLune();
+  
+
+  const ok = e.temperature !== null && e.mesure_age !== null && e.mesure_age < 300;
+  el('tAmb').innerHTML = (ok ? fmt(e.temperature) : '--,-') + '<sup>°C</sup>';
+  el('tCons').innerHTML = Math.round(consigne) + '<sup>°C</sup>';
+  el('tCons').classList.toggle('fige', mode === 'MAN' || !!e.nuit);
+  document.querySelectorAll('#blocCons .etiq, #tCons').forEach(x => { x.style.visibility = (mode === 'MAN' || e.nuit) ? 'hidden' : 'visible'; });
+
+  const f = val('flamme');
+  // En AUTO et ECO, le poele regle sa flamme seul et la radio ne la donne pas : on n'affiche pas de niveau (comme la vraie telecommande)
+  const flAuto = mode !== 'MAN' && !etat.nuit;
+  el('barres').classList.toggle('auto', flAuto);
+  el('flammeEtiq').textContent = !flAuto ? 'FLAMME' : (mode === 'ECO' && f === 0) ? 'ECO : poêle en veille' : (mode === 'ECO' ? 'ECO' : 'AUTO') + ' : puissance max ' + (f ? f : '-') + '/5';
+  document.querySelectorAll('#barres span').forEach((b, i) => b.classList.toggle('on', f !== null && f !== undefined && i < f));
+  majVentilos(val);
+  const verrou = !!(etat.nuit && selVent !== 4);
+  const nuit = !!etat.nuit;
+  el('kMoins').classList.toggle('verrou', verrou); el('kPlus').classList.toggle('verrou', verrou);
+  document.querySelectorAll('.mode-puce[data-m]').forEach(b => { b.disabled = nuit; });
+  el('aide').textContent = verrou
+    ? 'Mode nuit (NO AIR) actif : tout est verrouillé (flamme, ventilos, mode). Pour sortir : touche la lune, ou VENTILO puis −.'
+    : selVent === 4
+    ? 'LUNE (NO AIR) : + l’active (flamme 1, ventilos coupés), − la désactive et remet les réglages d’avant.'
+    : selVent
+    ? 'Ventilateur ' + selVent + ' choisi : + et − règlent son niveau (0 à 5, puis A pour automatique).'
+    : (mode === 'MAN' ? 'En MAN, + et − règlent la flamme. ' : 'En ' + mode + ', + et − règlent la consigne. ') + 'Touche MAN, AUTO ou ECO sur l’écran pour changer de mode. VENTILO choisit un ventilateur, puis LUNE (NO AIR).';
+  if (typeof majTimer === 'function') majTimer();
+}
+
+let chargeEnCours = false, chargeDebut = 0, dernierPiOk = Date.now();   // dernier moment ou le Pi a repondu
+async function charger() {
+  // une requete bloquee est abandonnee au bout de 5 s, pour ne jamais figer la page
+  if (chargeEnCours && Date.now() - chargeDebut < 6000) return;
+  chargeEnCours = true; chargeDebut = Date.now();
+  const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 5000);
+  try {
+    const [r1, r2] = await Promise.all([
+      fetch('api/etat', { cache: 'no-store', signal: ac.signal }),
+      fetch('api/reglages', { cache: 'no-store', signal: ac.signal })
+    ]);
+    etat = await r1.json();
+    const g = await r2.json();
+    if (typeof g.consigne === 'number' && !consigneModifiee) consigne = g.consigne;
+    afficher();
+    dernierPiOk = Date.now(); el('bandeauSecours').hidden = true;
+  } catch (e) {
+    // le Pi ne repond plus depuis 30 s : on propose le mode secours (page de l'ESP32)
+    if (Date.now() - dernierPiOk >= 30000) el('bandeauSecours').hidden = false;
+  }
+  finally { clearTimeout(to); chargeEnCours = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) charger(); });
+window.addEventListener('focus', charger);
+window.addEventListener('pageshow', charger);
+
+let consigneModifiee = false, minuterieConsigne = null;
+function commande(type, valeur) {
+  return post('api/commande', { type, valeur }).then(ok => { charger(); return ok; });
+}
+function courant(type) {
+  const c = etat && etat.commandes.find(x => x.type === type && (x.statut === 'attente' || x.statut === 'envoi'));
+  return c ? Number(c.valeur) : (etat ? etat[type] : null);
+}
+function modeCourant() {
+  const c = etat && etat.commandes.find(x => x.type === 'mode' && (x.statut === 'attente' || x.statut === 'envoi'));
+  return c ? c.valeur : (etat ? etat.mode : 'MAN');
+}
+function marcheCourante() {
+  const c = etat && etat.commandes.find(x => x.type === 'marche' && (x.statut === 'attente' || x.statut === 'envoi'));
+  return c ? c.valeur === 'on' : (etat && etat.poele === 'allume');
+}
+
+el('kPower').addEventListener('click', () => { if (etat) commande('marche', marcheCourante() ? 'off' : 'on'); });
+document.querySelectorAll('.mode-puce[data-m]').forEach(b => b.addEventListener('click', () => { if (etat && !etat.nuit) commande('mode', b.dataset.m); }));
+el('kMode').addEventListener('click', ouvrirFeuille);
+// Mode nuit (comme NO AIR de la vraie telecommande) : flamme 1 et ventilos coupes ; on garde les reglages pour le reveil
+function majLune() {
+  const l = el('lune'), on = !!(etat && etat.nuit);
+  l.classList.toggle('on', on);
+  l.classList.toggle('sel', selVent === 4);
+  l.setAttribute('aria-pressed', on ? 'true' : 'false');
+  el('luneTxt').textContent = 'NO AIR';
+}
+async function basculerNuit(actif) {
+  if (!etat || !!etat.nuit === actif) return;
+  if (actif) {
+    const sauve = { flamme: courant('flamme'), vent1: courant('vent1'), vent2: courant('vent2'), vent3: courant('vent3') };
+    etat.nuit = true; etat.nuit_sauve = sauve; afficher();
+    await post('api/nuit', { actif: true, sauve });
+    commande('flamme', '1');   // un seul ordre, comme la telecommande : le poele coupe lui-meme les ventilos au bout de ~5 min
+  } else {
+    const sv = etat.nuit_sauve || {};
+    etat.nuit = false; afficher();
+    await post('api/nuit', { actif: false });
+    ['flamme', 'vent1', 'vent2', 'vent3'].forEach(k => { if (sv[k] !== null && sv[k] !== undefined && courant(k) !== Number(sv[k])) commande(k, String(sv[k])); });
+  }
+}
+el('lune').addEventListener('click', () => basculerNuit(!(etat && etat.nuit)));
+function majVentilos(val) {
+  document.querySelectorAll('.vent-l').forEach(b => {
+    const i = Number(b.dataset.v), n = val('vent' + i);
+    const auto = n === 6, niv = (n === null || n === undefined) ? 0 : n;
+    b.classList.toggle('auto', auto);
+    b.classList.toggle('sel', selVent === i);
+    b.querySelectorAll('.vb i').forEach((x, k) => x.classList.toggle('on', !auto && k < niv));
+    b.querySelector('em').textContent = niveau(n);
+  });
+  el('kVentVal').textContent = selVent === 4 ? 'LUNE' : (selVent ? 'V' + selVent : '');
+  el('kVent').setAttribute('aria-pressed', selVent ? 'true' : 'false');
+}
+function armerSel() {
+  clearTimeout(selTimer);
+  if (selVent) selTimer = setTimeout(() => { selVent = 0; afficher(); }, 8000);
+}
+el('kVent').addEventListener('click', () => { selVent = (etat && etat.nuit) ? (selVent === 4 ? 0 : 4) : (selVent + 1) % 5; armerSel(); afficher(); });
+document.querySelectorAll('.vent-l').forEach(b => b.addEventListener('click', () => {
+  if (etat && etat.nuit) return;
+  const i = Number(b.dataset.v); selVent = (selVent === i) ? 0 : i; armerSel(); afficher();
+}));
+function plusMoins(delta) {
+  if (!etat) return;
+  if (etat.nuit && selVent !== 4) return;   // mode nuit : flamme et ventilos verrouilles
+  if (selVent === 4) {
+    basculerNuit(delta > 0);
+    armerSel(); return;
+  }
+  if (selVent) {
+    const v = courant('vent' + selVent);
+    commande('vent' + selVent, String(Math.min(6, Math.max(0, ((v === null || v === undefined) ? 0 : v) + delta))));
+    armerSel(); return;
+  }
+  if (modeCourant() === 'MAN') {
+    const f = courant('flamme');
+    commande('flamme', String(Math.min(5, Math.max(1, (f || 1) + delta))));
+  } else {
+    consigne = Math.min(30, Math.max(15, Math.round(consigne) + delta));
+    consigneModifiee = true; afficher();
+    clearTimeout(minuterieConsigne);
+    minuterieConsigne = setTimeout(async () => { await post('api/consigne', { valeur: consigne }); consigneModifiee = false; }, 500);
+  }
+}
+el('kMoins').addEventListener('click', () => plusMoins(-1));
+el('kPlus').addEventListener('click', () => plusMoins(1));
+
+
+// ================= SLEEP (touche TIMER) : meme fonctionnement que sur la tablette =================
+function f_msg(t) { el('fMsg').textContent = t || ''; }
+const deuxCh = n => String(n).padStart(2, '0');
+function majTimer() {
+  const s = etat && etat.sleep;
+  el('kModeVal').textContent = s && s.actif ? deuxCh(s.h) + ':' + deuxCh(s.m) : '—';
+}
+function ouvrirFeuille() {
+  const s = etat && etat.sleep;
+  if (s) el('sHeure').value = deuxCh(s.h) + ':' + deuxCh(s.m);
+  el('sOff').hidden = !(s && s.actif);
+  el('feuille').hidden = false; document.documentElement.classList.add('blocage'); f_msg(''); el('fFermer').focus();
+}
+function fermerFeuille() {
+  el('feuille').hidden = true; document.documentElement.classList.remove('blocage'); el('kMode').focus();
+}
+el('fFermer').addEventListener('click', fermerFeuille);
+el('feuille').addEventListener('click', ev => { if (ev.target === el('feuille')) fermerFeuille(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !el('feuille').hidden) fermerFeuille(); });
+el('sOn').addEventListener('click', async () => {
+  const h = el('sHeure').value;
+  if (!/^\d{2}:\d{2}$/.test(h)) { f_msg('Choisis une heure.'); return; }
+  const ok = await post('api/sleep', { valeur: h });
+  if (ok) { await charger(); fermerFeuille(); } else f_msg('Erreur : SLEEP non enregistré.');
+});
+el('sOff').addEventListener('click', async () => {
+  const ok = await post('api/sleep', { valeur: 'off' });
+  if (ok) { await charger(); fermerFeuille(); } else f_msg('Erreur.');
+});
+
+// ================= Onglets =================
+function onglet(n) {
+  const actif = n;
+  ['poele', 'prog', 'ext', 'reg', 'aide'].forEach(k => {
+    el('pg_' + k).hidden = (k !== n);
+    const a = document.querySelector('.menu a[data-o="' + k + '"]');
+    if (a) { if (k === actif) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  });
+  if (n === 'prog') chargerProg();
+  if (n === 'ext') chargerExt();
+  if (n === 'reg') { chargerInfo(); chargerJournal(); }
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.menu a[data-o]').forEach(a => a.addEventListener('click', ev => {
+  ev.preventDefault(); onglet(a.dataset.o); try { history.replaceState(null, '', '#' + a.dataset.o); } catch (e) {}
+}));
+
+// ================= Programmes : meme liste que la tablette =================
+const JL = ['L', 'M', 'M', 'J', 'V', 'S', 'D'], MODES = ['MAN', 'AUTO', 'ECO'];
+let progs = [], edit = { i: -1, jours: 0, mode: 1, cons: 21, fl: 3, v: [7, 7, 7] };
+const NV = ['0', '1', '2', '3', '4', '5', 'A', '—'];
+const vtxt = v => NV[v] || '—';
+async function chargerProg() {
+  try { const r = await fetch('api/prog', { cache: 'no-store' }); progs = await r.json(); dessinerProg(); } catch (e) { el('pMsg').textContent = 'Carte injoignable.'; }
+}
+function elt(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+function dessinerProg() {
+  const box = el('listeProg'); box.textContent = '';
+  el('pMsg').textContent = '';
+  progs.forEach(p => {
+    const c = elt('div', 'pc' + (p.actif ? '' : ' off'));
+    const tete = elt('div', 'pc-tete');
+    tete.append(elt('strong', '', p.nom));
+    const sw = elt('label', 'sw'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = p.actif;
+    cb.setAttribute('aria-label', 'Activer ' + p.nom);
+    cb.addEventListener('change', async () => { await post('api/prog', { valeur: 'a,' + p.i + ',' + (cb.checked ? 1 : 0) }); chargerProg(); });
+    sw.append(cb, elt('span', 'sw-p')); tete.append(sw);
+    c.append(tete);
+    c.append(elt('div', 'pc-h', deuxCh(p.h1) + ':' + deuxCh(p.m1) + ' – ' + deuxCh(p.h2) + ':' + deuxCh(p.m2)));
+    const j = elt('div', 'pc-j');
+    JL.forEach((l, d) => j.append(elt('span', (p.jours >> d) & 1 ? 'on' : '', l)));
+    c.append(j);
+    c.append(elt('div', 'pc-m', MODES[p.mode] + ' · consigne ' + p.cons + '°'));
+    c.append(elt('div', 'pc-m', (p.mode === 0 ? 'Flamme ' + p.fl + ' · ' : '') + 'Ventilos ' + p.v.map(vtxt).join(' / ')));
+    const b = elt('button', 'btn', 'Modifier'); b.type = 'button'; b.addEventListener('click', () => ouvrirEdit(p.i));
+    c.append(b);
+    box.append(c);
+  });
+  el('pAjout').hidden = progs.length >= 8;
+}
+function ouvrirEdit(i) {
+  const p = i >= 0 ? progs.find(x => x.i === i) : { nom: '', h1: 7, m1: 0, h2: 9, m2: 0, jours: 0x1F, mode: 1, cons: 21, fl: 3, v: [7, 7, 7], actif: true };
+  edit = { i, jours: p.jours, mode: p.mode, cons: p.cons, fl: p.fl, v: p.v.slice(), actif: p.actif };
+  el('eNom').value = p.nom; el('eH1').value = deuxCh(p.h1) + ':' + deuxCh(p.m1); el('eH2').value = deuxCh(p.h2) + ':' + deuxCh(p.m2);
+  el('eTitre').textContent = i >= 0 ? 'Modifier le programme' : 'Nouveau programme';
+  el('eSup').hidden = i < 0; majEdit();
+  el('listeProg').hidden = true; el('pAjout').hidden = true; el('pForm').hidden = false; window.scrollTo(0, 0);
+}
+function majEdit() {
+  el('eJours').querySelectorAll('button').forEach((b, d) => b.classList.toggle('on', (edit.jours >> d) & 1));
+  el('eMode').querySelectorAll('button').forEach((b, m) => b.classList.toggle('on', edit.mode === m));
+  el('eCons').textContent = edit.cons + '°';
+  el('eFlBloc').hidden = edit.mode !== 0;
+  el('eFl').querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', edit.fl === k + 1));
+  [0, 1, 2].forEach(n => el('eV' + n).querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', edit.v[n] === k)));
+}
+function fermerEdit() { el('pForm').hidden = true; el('listeProg').hidden = false; chargerProg(); }
+JL.forEach((l, d) => { const b = elt('button', '', l); b.type = 'button'; b.addEventListener('click', () => { edit.jours ^= (1 << d); majEdit(); }); el('eJours').append(b); });
+MODES.forEach((n, m) => { const b = elt('button', '', n); b.type = 'button'; b.addEventListener('click', () => { edit.mode = m; majEdit(); }); el('eMode').append(b); });
+[1, 2, 3, 4, 5].forEach(n => { const b = elt('button', '', String(n)); b.type = 'button'; b.addEventListener('click', () => { edit.fl = n; majEdit(); }); el('eFl').append(b); });
+[0, 1, 2].forEach(n => NV.forEach((t, k) => { const b = elt('button', '', t); b.type = 'button'; b.setAttribute('aria-label', 'Ventilateur ' + (n + 1) + ' : ' + (k === 7 ? 'inchangé' : t)); b.addEventListener('click', () => { edit.v[n] = k; majEdit(); }); el('eV' + n).append(b); }));
+el('eMoins').addEventListener('click', () => { edit.cons = Math.max(15, edit.cons - 1); majEdit(); });
+el('ePlus').addEventListener('click', () => { edit.cons = Math.min(30, edit.cons + 1); majEdit(); });
+el('pAjout').addEventListener('click', () => ouvrirEdit(-1));
+el('eAnnuler').addEventListener('click', fermerEdit);
+el('eSup').addEventListener('click', async () => {
+  if (!confirm('Supprimer ce programme ?')) return;
+  await post('api/prog', { valeur: 'd,' + edit.i }); fermerEdit();
+});
+el('eOk').addEventListener('click', async () => {
+  if (!edit.jours) { el('eMsg').textContent = 'Choisis au moins un jour.'; return; }
+  const a = el('eH1').value, b = el('eH2').value;
+  if (!/^\d{2}:\d{2}$/.test(a) || !/^\d{2}:\d{2}$/.test(b)) { el('eMsg').textContent = 'Choisis les deux heures.'; return; }
+  const nom = el('eNom').value.replace(/[^A-Za-z0-9 _.-]/g, '').slice(0, 13).trim();
+  const v = ['s', edit.i, +a.slice(0, 2), +a.slice(3), +b.slice(0, 2), +b.slice(3), edit.jours, edit.mode, edit.cons, edit.actif ? 1 : 0, edit.fl, edit.v[0], edit.v[1], edit.v[2]].join(',') + ',' + nom;
+  const ok = await post('api/prog', { valeur: v });
+  if (ok) { el('eMsg').textContent = ''; fermerEdit(); } else el('eMsg').textContent = 'Erreur : programme non enregistré.';
+});
+
+// ================= Exterieur =================
+const JSEM = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+function vir(v, d) { return v.toFixed(d === undefined ? 1 : d).replace('.', ','); }
+const SV = inner => '<svg viewBox="0 0 48 48" aria-hidden="true">' + inner + '</svg>';
+const I_SOL = '<circle cx="24" cy="24" r="8" fill="#f5b021"/><g stroke="#f5b021" stroke-width="3" stroke-linecap="round"><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11.3 11.3l3.5 3.5M33.2 33.2l3.5 3.5M11.3 36.7l3.5-3.5M33.2 14.8l3.5-3.5"/></g>';
+const I_LUNE = '<path d="M30 7a17 17 0 1 0 11 27A15 15 0 0 1 30 7z" fill="#cfc9ff"/>';
+const nuage = (c, t) => '<g transform="' + (t || '') + '"><path d="M14 36a8 8 0 0 1 0-16 11 11 0 0 1 21-2 9 9 0 0 1 1 18z" fill="' + c + '"/></g>';
+function iconeMeteo(code, nuit) {
+  let g;
+  if (code <= 1) g = nuit ? I_LUNE : I_SOL;
+  else if (code === 2) g = (nuit ? '<g transform="translate(-6,-8) scale(.7)">' + I_LUNE + '</g>' : '<g transform="translate(-6,-8) scale(.7)">' + I_SOL + '</g>') + nuage('#c4ced9', 'translate(4,2)');
+  else if (code === 3) g = nuage('#aab6c3');
+  else if (code === 45 || code === 48) g = nuage('#b4bec9', 'translate(0,-4)') + '<g stroke="#9aa7b4" stroke-width="3" stroke-linecap="round"><path d="M10 40h28M14 45h20"/></g>';
+  else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) g = nuage('#9fb0c2', 'translate(0,-5)') + '<g stroke="#3d9bff" stroke-width="3" stroke-linecap="round"><path d="M16 38l-2 5M25 38l-2 5M34 38l-2 5"/></g>';
+  else if ((code >= 71 && code <= 77) || code === 85 || code === 86) g = nuage('#b9c8d8', 'translate(0,-5)') + '<g fill="#e9f5ff"><circle cx="16" cy="40" r="2.6"/><circle cx="25" cy="43" r="2.6"/><circle cx="34" cy="40" r="2.6"/></g>';
+  else if (code >= 95) g = nuage('#7d8799', 'translate(0,-5)') + '<path d="M26 27l-7 11h5l-2 9 10-13h-5z" fill="#ffd23f"/>';
+  else g = nuage('#aab6c3');
+  return SV(g);
+}
+function fondMeteo(code, nuit) {
+  if (code >= 95) return 'linear-gradient(135deg,#3b3f55,#6a4a8c)';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'linear-gradient(135deg,#8fb4d4,#6f93b6)';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'linear-gradient(135deg,#5b7c99,#3f5870)';
+  if (nuit) return 'linear-gradient(135deg,#1b2440,#3a3f7a)';
+  if (code <= 1) return 'linear-gradient(135deg,#ffb347,#ff7a4c)';
+  if (code === 2) return 'linear-gradient(135deg,#6aa9e6,#4a86c8)';
+  return 'linear-gradient(135deg,#7d8da0,#5b6b7e)';
+}
+const PETIT = {
+  goutte: '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="#3d9bff"/>',
+  jauge: '<circle cx="12" cy="13" r="8" fill="none" stroke="#f5b021" stroke-width="2.4"/><path d="M12 13l4-4" stroke="#f5b021" stroke-width="2.4" stroke-linecap="round"/>',
+  vent: '<path d="M3 9h10a3 3 0 1 0-3-3M3 15h14a3 3 0 1 1-3 3M3 12h6" fill="none" stroke="#2fbf86" stroke-width="2.4" stroke-linecap="round"/>',
+  lever: '<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 4v4M5 9l2 2M19 9l-2 2" fill="none" stroke="#ff8a4c" stroke-width="2.4" stroke-linecap="round"/>',
+  uv: '<circle cx="12" cy="12" r="4.5" fill="#e0559b"/><g stroke="#e0559b" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g>'
+};
+const petit = k => '<svg viewBox="0 0 24 24" class="pi" aria-hidden="true">' + PETIT[k] + '</svg>';
+const estNuit = (h, e) => { const l = e.lever ? parseInt(e.lever) : 7, c = e.coucher ? parseInt(e.coucher) : 19; return h < l || h >= c; };
+function html(box, h) { box.innerHTML = h; }   // le contenu vient d'icones fixes ; les textes de la station passent par textContent
+async function chargerExt() {
+  let e;
+  try { const r = await fetch('api/exterieur', { cache: 'no-store' }); e = await r.json(); } catch (x) { el('extMsg').textContent = 'Carte injoignable.'; return; }
+  el('extMsg').textContent = e.ok ? '' : 'Station météo injoignable pour le moment.';
+  const hn = new Date().getHours(), nuit = estNuit(hn, e), code = e.code === undefined ? 3 : e.code;
+  el('extHero').style.background = fondMeteo(code, nuit);
+  html(el('extIco'), iconeMeteo(code, nuit));
+  el('extT').textContent = e.ok ? vir(e.temp) + '°' : '--';
+  el('extC').textContent = (e.cond || '') + (e.jours && e.jours[0] ? '  ·  ' + e.jours[0].min + '° / ' + e.jours[0].max + '°' : '');
+  const g = el('extGrille'); g.textContent = '';
+  const carte = (ic, t, v, s, coul) => { const c = elt('div', 'pc ec'); const ti = elt('div', 'pc-m', t); const ih = elt('span', 'ec-i'); ih.innerHTML = petit(ic); ti.prepend(ih); const vv = elt('div', 'ext-v', v); if (coul) vv.style.color = coul; c.append(ti, vv, elt('div', 'pc-m', s || '')); g.append(c); };
+  carte('goutte', 'HUMIDITÉ', e.ok ? Math.round(e.hum) + ' %' : '--', '');
+  carte('jauge', 'PRESSION', e.ok ? Math.round(e.hpa) + ' hPa' : '--', e.ok ? (e.d1 > 0 ? '+' : '') + vir(e.d1) + ' hPa sur 1 h' : '');
+  const q = e.aqi;
+  carte('vent', 'AIR', q !== undefined ? String(q) : '--', e.lvl || '', q === undefined ? '' : q <= 50 ? '#2fbf86' : q <= 100 ? '#e0a21b' : '#e5604c');
+  carte('lever', 'SOLEIL', e.lever ? e.lever + ' – ' + e.coucher : '--', 'lever et coucher');
+  const uvs = (e.heures || []).slice(0, 12).map(h => h[4]), uv = uvs.length ? Math.max(...uvs) : null;
+  carte('uv', 'UV', uv === null ? '--' : String(uv), 'max dans les 12 h', uv === null ? '' : uv <= 2 ? '#2fbf86' : uv <= 5 ? '#e0a21b' : uv <= 7 ? '#ff8a4c' : '#e5604c');
+  const hb = el('extHeures'); hb.textContent = '';
+  (e.heures || []).forEach(h => {
+    const c = elt('div', 'eh'); const ic = elt('span', 'eh-i'); ic.innerHTML = iconeMeteo(h[5] === undefined ? 3 : h[5], estNuit(h[0], e)); c.title = h[3];
+    c.append(elt('b', '', deuxCh(h[0]) + ' h'), ic, elt('span', 'eh-t', h[1] + '°'), elt('span', 'eh-p', h[2] >= 10 ? h[2] + ' %' : ''));
+    hb.append(c);
+  });
+  const jb = el('extJours'); jb.textContent = '';
+  const js = e.jours || [], gmin = Math.min(...js.map(j => j.min)), gmax = Math.max(...js.map(j => j.max)), span = Math.max(1, gmax - gmin);
+  js.forEach(j => {
+    const c = elt('div', 'pc ej'); const ic = elt('span', 'ej-i'); ic.innerHTML = iconeMeteo(j.code === undefined ? 3 : j.code, false);
+    const bar = elt('span', 'ej-b'); const fill = elt('i'); fill.style.left = ((j.min - gmin) / span * 100) + '%'; fill.style.width = Math.max(8, (j.max - j.min) / span * 100) + '%'; bar.append(fill);
+    const nm = elt('div', 'ej-n'); nm.append(elt('strong', '', JSEM[j.wd] + ' ' + j.jr), elt('small', '', j.cond));
+    c.append(ic, nm, elt('span', 'ej-mn', j.min + '°'), bar, elt('span', 'ej-mx', j.max + '°'), elt('span', 'ej-p', j.pp + ' %'));
+    jb.append(c);
+  });
+}
+
+// ================= Reglages =================
+function appliquerTheme(t) {
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+  try { if (t === 'auto') localStorage.removeItem('poele-theme'); else localStorage.setItem('poele-theme', t); } catch (x) {}
+  majTheme();
+}
+function themeActuel() { try { const t = localStorage.getItem('poele-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (x) { return 'auto'; } }
+function majTheme() { const t = themeActuel(); el('rTheme').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].forEach(([k, n]) => { const b = elt('button', '', n); b.type = 'button'; b.dataset.t = k; b.addEventListener('click', () => appliquerTheme(k)); el('rTheme').append(b); });
+majTheme();
+function dureeCourte(s) { const j = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return (j ? j + ' j ' : '') + (h || j ? h + ' h ' : '') + m + ' min'; }
+async function chargerInfo() {
+  let i;
+  try { const r = await fetch('api/info', { cache: 'no-store' }); i = await r.json(); } catch (x) { el('rInfos').textContent = 'Carte injoignable.'; return; }
+  const dl = el('rInfos'); dl.textContent = '';
+  const ligne = (a, b) => { dl.append(elt('dt', '', a), elt('dd', '', b)); };
+  ligne('Heure de la carte', i.heure ? i.heure : 'non synchronisée');
+  ligne('Date', i.date || '—');
+  ligne('Version', i.version);
+  ligne('Adresse', i.ip);
+  ligne('Wi-Fi', i.wifi + ' (' + i.rssi + ' dBm)');
+  ligne('Allumée depuis', dureeCourte(i.uptime));
+  ligne('Radio CC1101', i.radio ? 'détectée' : 'absente');
+  ligne('Émission radio', i.emission ? 'autorisée' : 'bloquée');
+  ligne('Sonde de température', i.sonde ? 'mesure reçue' : 'pas de mesure');
+  if (i.av) {
+    const a = i.av, ko = v => Math.round(v / 1024) + ' Ko', d = el('rAvance'); d.textContent = '';
+    const l2 = (x, y) => { d.append(elt('dt', '', x), elt('dd', '', y)); };
+    l2('Mémoire libre', ko(a.libre)); l2('Mémoire minimum', ko(a.mini)); l2('Plus grand bloc', ko(a.bloc)); l2('Mémoire PSRAM libre', Math.round(a.psram / 1048576 * 10) / 10 + ' Mo');
+    l2('Température de la puce', a.temp + ' °C'); l2('Démarrages', String(a.boots)); l2('Minimum avant le dernier démarrage', a.prev ? ko(a.prev) : '—');
+  }
+}
+el('rNom').value = nomAppareil();
+el('rNom').addEventListener('change', () => { try { localStorage.setItem('poele-nom', el('rNom').value.trim()); } catch (x) {} el('rNom').value = nomAppareil(); chargerJournal(); });
+const JMOIS = ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sep', 'oct', 'nov', 'déc'];
+async function chargerJournal() {
+  let j; try { const r = await fetch('api/journal', { cache: 'no-store' }); j = await r.json(); } catch (x) { return; }
+  const b = el('rJournal'); b.textContent = ''; let prec = '';
+  if (!j.length) b.append(elt('div', 'pc-m', "Rien pour l'instant"));
+  j.forEach(e => {
+    let h = '--:--', jour = 'Heure inconnue';
+    if (e[0]) { const d = new Date(e[0] * 1000); h = deuxCh(d.getHours()) + ':' + deuxCh(d.getMinutes()); jour = d.getDate() + ' ' + JMOIS[d.getMonth()]; }
+    if (jour !== prec) { prec = jour; b.append(elt('div', 'jr-j', jour)); }
+    const l = elt('div', 'jr-l'); l.append(elt('span', 'jr-h', h), elt('span', 'jr-t', e[2]), elt('span', 'jr-q', e[3]));
+    b.append(l);
+  });
+}
+el('rReboot').addEventListener('click', async () => {
+  if (!confirm('Redémarrer la carte du poêle ?')) return;
+  try { await post('api/redemarrer', { valeur: '1' }); } catch (x) {}
+  el('rMsg').style.color = 'var(--doux)'; el('rMsg').textContent = 'Redémarrage en cours… la page se reconnecte dans une minute environ.';
+});
+setInterval(() => { if (!el('pg_ext').hidden) chargerExt(); if (!el('pg_reg').hidden) { chargerInfo(); chargerJournal(); } }, 30000);
+document.querySelectorAll('.det').forEach(b => b.addEventListener('click', () => el(b.dataset.d).showModal()));
+document.querySelectorAll('dialog.fen').forEach(dl => {
+  dl.addEventListener('click', e => { if (e.target === dl) dl.close(); });
+  dl.querySelector('.fermer').addEventListener('click', () => dl.close());
+});
+el('bAide').addEventListener('click', () => { onglet('aide'); try { history.replaceState(null, '', '#aide'); } catch (x) {} });
+const OLONG = { '#prog': 'prog', '#ext': 'ext', '#reg': 'reg', '#aide': 'aide' };
+if (OLONG[location.hash]) onglet(OLONG[location.hash]);
+
+charger();
+setInterval(charger, 2000);
+</script>
+</body>
+</html>

@@ -2,9 +2,15 @@
 
 Ce projet domotise mon poêle à pellets **MCZ Musa** (Comfort Air 2.0, télécommande « MAX LCD », 434,5 MHz). C'est la **deuxième version** (v2) de mon projet [mcz-musa-esp32-telecommande](https://github.com/jpparein/mcz-musa-esp32-telecommande).
 
+| Mon montage au mur | L'écran tactile, page Accueil |
+|---|---|
+| <img src="docs/photos-carte/26-montage-final-mur.jpg" width="260" alt="La carte fixée au mur dans son support"> | <img src="docs/photos-ecran/25-ecran-accueil.jpg" width="460" alt="Page Accueil de l'écran"> |
+
+**[Commencer le tutoriel](docs/00-avant-de-commencer.md)** · [Voir le résultat final](docs/12-resultat-final.md)
+
 ## Pourquoi une deuxième version ?
 
-La première version fonctionnait pleinement, mais elle avait un défaut : **sans la box ou sans internet, elle ne marchait plus**. J'avais bien prévu un mode de secours, un Wi-Fi de secours : pas besoin d'être technicien pour s'en servir, mais ce n'est pas pratique, et quelqu'un qui n'est pas à l'aise avec l'informatique ne sait pas forcément le faire. Or je ne suis pas seul à la maison.
+La première version fonctionnait pleinement, mais elle avait un défaut : **sans la box ou sans internet, elle ne marchait plus**. Quand la box tombait en panne, il fallait connecter le téléphone au Wi-Fi de secours de l'ESP32 : pas besoin d'être technicien, mais ce n'est pas pratique, et quelqu'un qui n'est pas à l'aise avec l'informatique ne sait pas forcément le faire. Or je ne suis pas seul à la maison. Avec la V2, tout le monde peut régler le poêle directement au mur.
 
 J'ai donc choisi une carte qui réunit **un écran tactile 7" et l'ESP32**, avec une puce radio à quelques euros. Elle parle **directement au poêle par radio**, depuis l'écran : elle reste **autonome**, même si la box ou internet tombe en panne. Elle remplace la télécommande d'origine, et l'écran tactile est **plus agréable à regarder et plus facile à utiliser** : tout se lit d'un coup d'œil (température, consigne, flamme, ventilateurs, météo) et chaque réglage se fait d'un toucher, sans enchaîner les appuis sur de petites touches.
 

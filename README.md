@@ -10,14 +10,53 @@ Ce dépôt est un **tutoriel complet, de zéro** : il part de la télécommande 
 
 ## Ce que ça fait
 
-- **Marche / arrêt**, flamme de 1 à 5, 3 ventilateurs (0 à 5 ou AUTO), modes **MAN, AUTO, ECO**, **NO AIR** (la lune) et **SLEEP**.
-- **Thermostat dans la carte** (sonde DHT22) : les règles AUTO et ECO de la télécommande d'origine sont reproduites à l'identique.
-- **Programmes de la semaine** exécutés par la carte elle-même (le poêle ne dépend ni d'un serveur ni d'internet).
-- **Application web** servie par la carte (téléphone, tablette, PC), thème clair et sombre, aide intégrée, journal des actions avec *qui* a fait quoi.
-- **Écran qui s'éteint la nuit** (un toucher le rallume), luminosité jusqu'à 1 %.
-- Mise à jour du firmware **par Wi-Fi** (OTA), chien de garde, reprise automatique du Wi-Fi.
-- **Courbe de température** (6 h, 24 h, 7 jours) sur l'écran et sur le web, humidité de la sonde, **sauvegarde et restauration** des réglages depuis le web.
-- Onglet **Extérieur** (météo, air, UV, prévisions) si vous avez une API compatible (facultatif).
+### Piloter le poêle
+- **Marche / arrêt**, **flamme** de 1 à 5, **3 ventilateurs** (0 à 5 ou AUTO, qui suit la flamme).
+- Modes **MAN** (je choisis la flamme), **AUTO** (je choisis la température), **ECO** (comme AUTO, mais le poêle s'arrête quand la consigne est tenue 20 minutes et se rallume 2 °C plus bas).
+- **NO AIR** (la lune) : flamme à 1 et ventilateurs coupés au bout de 5 minutes, pour dormir au calme.
+- **SLEEP** : une heure d'extinction, par pas de 10 minutes.
+- **Thermostat dans la carte** : les règles AUTO et ECO de la télécommande d'origine, reproduites à l'identique. Il s'arrête de lui-même si la sonde ne répond plus.
+- Ordres envoyés par radio avec un minutage exact (périphérique RMT de la puce) : le poêle bipe à chaque ordre, comme avec sa télécommande.
+- **Aucun ordre au redémarrage** : la carte ne rallume jamais le poêle parce qu'elle vient de redémarrer.
+
+### Programmes de la semaine
+- Plusieurs programmes : jours, heure de début et de fin (la fin peut passer minuit), mode, consigne ou flamme, ventilateurs.
+- **Exécutés par la carte elle-même** : ni serveur, ni internet, ni téléphone nécessaire.
+- Modifiables **depuis l'écran ou depuis le web** (la même liste des deux côtés) ; un programme peut être décoché sans être effacé.
+
+### Température et humidité
+- Sonde **DHT22** : température et humidité de la pièce, valeurs aberrantes écartées (médiane des 5 dernières mesures).
+- **Correction de la sonde** réglable (− et + par 0,1 °C), gardée après un redémarrage.
+- **Sonde relancée toute seule** si elle se fige : la carte lui coupe le courant 3 secondes.
+- **Courbe de température** (pièce, extérieur, consigne) sur 6 h, 24 h ou 7 jours, sur l'écran et sur le web.
+
+### L'écran tactile 7"
+- Cinq pages : **Accueil** (tableau de bord), **Poêle** (la télécommande), **Programmes**, **Extérieur**, **Réglages**.
+- **Barre d'état** en haut : « Poêle allumé, AUTO, flamme 1 ».
+- **Luminosité** de 100 % à 1 %, et **luminosité de nuit** séparée.
+- **Veille** : retour à l'accueil après un délai réglable ; **écran noir** la nuit (ou aussi le jour). Un toucher le rallume pour 10 s, 30 s ou 1 min, et ce premier toucher ne déclenche aucun ordre.
+- **Bip des touches** activable.
+- **Historique** des actions, filtrable (Principal, Réglages, Diag, Tout).
+- **Aide** intégrée : les modes expliqués et les **codes d'alarme du poêle** (A01 à A14, SER).
+- Image stable : ni scintillement, ni décalage.
+
+### L'application web (téléphone, tablette, PC)
+- Servie par la carte elle-même : onglets **Poêle**, **Programmes**, **Extérieur**, **Réglages**, **Aide**.
+- **Installable** sur l'écran d'accueil du téléphone (icône de la flamme, plein écran).
+- **Accessible depuis l'extérieur** de la maison, de façon sécurisée (HTTPS et mot de passe, à travers un reverse proxy), sans mot de passe à la maison.
+- **Thème** automatique, clair ou sombre.
+- **Journal** avec *qui* a fait quoi (« Écran », le nom du téléphone, « Programme », « Thermostat »).
+- **Sauvegarde et restauration** des réglages et des programmes dans un fichier.
+
+### Extérieur (facultatif)
+- Météo du moment, humidité, pression, **qualité de l'air**, lever et coucher du soleil, **UV**, prévisions **heure par heure** et sur **7 jours**, si vous avez une API météo compatible.
+
+### Fiabilité et entretien
+- Connexion au Wi-Fi **sans toucher au code** (réseau « MCZ-Poele » et page de réglage).
+- **Reprise automatique du Wi-Fi**, **chien de garde**, heure réglée par internet et gardée par la pile de la carte.
+- Mise à jour du programme **par Wi-Fi** (OTA), protégée par mot de passe.
+- Réglages, programmes, journal et courbe **conservés après un redémarrage**.
+- Page **Diagnostic** : version, mémoire libre, température de la puce, nombre de démarrages et cause du dernier, signal Wi-Fi.
 
 Le **protocole radio** de ces poêles n'était documenté nulle part : il est décrit en détail dans [docs/PROTOCOLE.md](docs/PROTOCOLE.md).
 

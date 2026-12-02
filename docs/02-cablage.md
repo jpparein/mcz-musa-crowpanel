@@ -75,7 +75,7 @@ Mon montage final : la carte est tenue par un support mural de tablette à pince
 
 *Figure 2.7 : le montage final au mur.*
 
-> **La sonde sous la carte** : c'est pratique, mais l'écran et la puce chauffent un peu (la puce est vers 33 °C). Si la température affichée vous semble trop haute d'un ou deux degrés, rallongez les fils de la sonde et éloignez-la d'au moins 10 cm de la carte, plutôt sur le côté ou plus bas.
+> **La sonde sous la carte** : c'est le plus pratique, tout tient dans un seul boîtier au mur. L'écran et la puce chauffent un peu, la sonde peut donc lire un peu trop haut (chez moi, environ 1 °C de plus que la télécommande d'origine). Il suffit de régler la **correction de la sonde** dans les Réglages de l'écran (boutons − et +, par 0,1 °C) : posez un autre thermomètre à côté, attendez quelques heures que tout soit stable, puis corrigez l'écart. La correction est gardée après un redémarrage.
 
 ## 3. La sonde DHT22
 
@@ -95,7 +95,7 @@ Sur la prise blanche **UART1-OUT** (ordre écrit sur la carte : IO19-RX1, IO20-T
 
 *Figure 2.9 : la sonde DHT22 et ses trois fils (sur cette photo, le « + » est encore sur 3V3 : mettez-le sur IO19).*
 
-Placez la sonde à **20-30 cm de la carte** (l'écran chauffe un peu) et à l'abri du soleil et des courants d'air du poêle. Sans sonde valide, l'écran affiche `--.-` et le thermostat (modes AUTO et ECO) reste inactif ; le mode MAN fonctionne quand même.
+Placez la sonde **sous la carte** (comme sur la figure 2.7), à l'abri du soleil et des courants d'air du poêle, puis réglez la **correction de la sonde** (voir ci-dessus). Sans sonde valide, l'écran affiche `--.-` et le thermostat (modes AUTO et ECO) reste inactif ; le mode MAN fonctionne quand même.
 
 > **Pourquoi le `+` sur IO19 et pas sur 3V3** : une DHT22 peut se figer (une nuit, je l'ai retrouvée muette, et une fois plusieurs heures sur la première version). Elle ne repart qu'en lui coupant le courant. Alimentée par IO19 (elle consomme à peine 1,5 mA), la carte le fait toute seule : après 2 minutes sans réponse, elle coupe la sonde 3 secondes puis la rallume, et le journal note « Sonde muette (ligne haute ou basse), courant coupé 3 s », puis « Sonde revenue après … échecs ». Si le `+` reste sur 3V3, tout marche aussi, mais une sonde figée le restera jusqu'au débranchement. Le firmware ignore aussi les valeurs aberrantes et affiche `--.-` si la sonde ne répond plus.
 

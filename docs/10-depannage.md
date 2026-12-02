@@ -55,7 +55,7 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges rencon
 |---|---|---|
 | l'écran affiche `--.-` | sonde non branchée, mal branchée, ou figée | vérifier IO20, IO19 (le `+`), GND (chapitre 2, §3) ; le journal dit si la carte a coupé et rallumé la sonde (« Sonde muette … courant coupé 3 s ») ; si elle reste muette, la changer |
 | le thermostat reste inactif | pas de mesure valide | idem ; le mode MAN fonctionne sans sonde |
-| température trop haute | sonde trop près de l'écran ou du poêle | l'éloigner (20 à 30 cm de la carte au moins), ou régler la **correction de la sonde** (Réglages) en comparant avec un autre thermomètre |
+| température un peu trop haute ou trop basse | la carte chauffe un peu la sonde placée dessous, ou la sonde est près du poêle | régler la **correction de la sonde** (Réglages, − et + par 0,1 °C) en comparant avec un autre thermomètre ; éloigner la sonde du poêle et du soleil |
 
 ## Application web
 

@@ -7,7 +7,7 @@
 | 1 | **Elecrow CrowPanel Advance 7"** (ESP32-S3 N16R8, écran IPS 800×480, tactile, référence DIS02170A) | version **V1.5** de la carte (c'est la mienne). 16 Mo de flash, 8 Mo de PSRAM. |
 | 1 | **Module CC1101 433 MHz avec antenne** (type E07-M1101D ou équivalent) | la radio. Vérifier que c'est bien un module **433 MHz** avec antenne. Alimentation **3,3 V uniquement**. |
 | 7 | fils Dupont femelle-femelle (ou soudés) | des fils qui bougent font du bruit radio : à fixer (ruban, colle chaude, soudure) |
-| 1 | sonde **DHT22** (module 3 broches) | pour le thermostat (modes AUTO/ECO). À 20-30 cm de la carte, loin de sa chaleur. |
+| 1 | sonde **DHT22** (module 3 broches) | pour le thermostat (modes AUTO/ECO). Je la fixe juste sous la carte, et je compense la légère chaleur de la carte avec la **correction de la sonde** (Réglages). |
 | 1 | alimentation **USB 5 V, 2 A** conseillé (1 A minimum) | la carte s'alimente par son port USB-5V-IN |
 | 1 | câble USB de données | pour le premier envoi du programme |
 | — | **la télécommande d'origine (MAX LCD)** | indispensable pour capturer l'adresse et vérifier les trames |

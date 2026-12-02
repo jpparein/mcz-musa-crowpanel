@@ -36,7 +36,6 @@ C'est la page de repos : on lit tout d'un coup d'œil sans rien toucher. Le bout
 
 Plusieurs programmes par semaine : **jours**, **heure de début et de fin** (la fin peut passer minuit), **mode**, **consigne** ou **flamme**, **ventilateurs**. **C'est la carte qui les exécute**, sans serveur ni internet. Un programme peut être décoché sans être effacé.
 
-> *Photo de l'écran Programmes : à ajouter (voir [PHOTOS-A-FAIRE.md](PHOTOS-A-FAIRE.md)). L'équivalent sur le web est en figure 8.6.*
 
 ### 1.4 Extérieur
 

@@ -26,10 +26,6 @@ Voici mon installation, une fois tout terminé : la carte au mur de mon salon, l
 
 *Figure 12.3 : l'application web, servie par la carte elle-même. Elle s'installe sur l'écran d'accueil du téléphone, avec son icône, et fonctionne aussi depuis l'extérieur de la maison (chapitre 8, §2).*
 
-## En vidéo
-
-*(à venir : un ordre donné sur l'écran, puis le bip du poêle)*
-
 ## Ce que ça coûte
 
 | Élément | Prix indicatif |

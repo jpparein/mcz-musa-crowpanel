@@ -24,7 +24,7 @@ Coût indicatif : la carte CrowPanel (environ 50 à 60 euros), le CC1101 (quelqu
 
 > **À savoir sur cet écran.** La CrowPanel Advance 7" (DIS02170A) est une bonne affaire pour le prix, mais son écran est **délicat à rendre parfaitement stable**. L'image est rangée dans une mémoire externe un peu lente, et l'écran la lit en continu : avec des réglages standard, il peut scintiller, ou l'image peut se décaler (la barre du menu remonte en haut). Le firmware de ce dépôt contient les réglages qui corrigent ces deux défauts, au terme de pas mal d'essais. Si vous partez de zéro avec cette carte, prévoyez du temps pour l'affichage. Détails dans [PIEGES.md](PIEGES.md#écran-de-la-crowpanel).
 
-## Ce que doit montrer chaque photo
+## Le matériel en photos
 
 | Télécommande MAX LCD | Module CC1101 avec antenne | CC1101, face arrière |
 |---|---|---|

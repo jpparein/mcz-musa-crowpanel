@@ -1,4 +1,4 @@
-# Photos et vidéos à faire (liste de l'auteur)
+# Photos et vidéos à faire (ma liste)
 
 Ce tuto est complet sans elles, mais elles le rendent beaucoup plus clair. Les captures de l'application web sont déjà faites automatiquement (`photos-web/`). Il reste ce qui demande un appareil photo ou un téléphone.
 

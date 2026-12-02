@@ -2,7 +2,7 @@
 
 ## L'onglet Extérieur (facultatif)
 
-La carte peut afficher la météo de **votre jardin** si elle trouve une petite API sur votre réseau. L'auteur utilise sa propre station météo sur un Raspberry Pi ([raspberry-pi-station-meteo](https://github.com/jpparein/raspberry-pi-station-meteo)). Pour l'activer, dans `secrets.h` :
+La carte peut afficher la météo de **votre jardin** si elle trouve une petite API sur votre réseau. J'utilise ma propre station météo sur un Raspberry Pi ([raspberry-pi-station-meteo](https://github.com/jpparein/raspberry-pi-station-meteo)). Pour l'activer, dans `secrets.h` :
 
 ```cpp
 #define METEO_URL "http://192.168.1.50/meteo/api.php"

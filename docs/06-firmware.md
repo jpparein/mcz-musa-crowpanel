@@ -34,7 +34,7 @@ Ouvrez `secrets.h` et modifiez :
 
 `secrets.h` n'est jamais publié (il est dans `.gitignore`). Le mot de passe de votre Wi-Fi n'est **pas** dans ce fichier : on le tape plus tard sur l'écran ou sur le téléphone.
 
-Vérifiez aussi trois choses dans le code (elles sont propres à l'auteur) :
+Vérifiez aussi trois choses dans le code (elles sont propres à mon installation) :
 
 - votre **adresse** dans `mcz_decode.h` (chapitre 5) ;
 - le **fuseau horaire** : `configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", ...)` dans `interface_v2.ino` est celui de la France (heure d'été automatique). Changez-le si besoin ;

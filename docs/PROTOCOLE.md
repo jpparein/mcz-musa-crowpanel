@@ -4,7 +4,7 @@ Aucune documentation publique de ce protocole n'existe à notre connaissance. To
 
 Statut des informations : **[établi]** = vérifié sur des trames réelles et/ou à l'émission ; **[déduit]** = calculé par linéarité et vérifié sur au moins une trame réelle ; **[non vérifié]** = hypothèse.
 
-> Votre télécommande a sa propre adresse (blocs 1 à 3). Les valeurs données ici sont celles de la télécommande de l'auteur : il faut capturer la vôtre (voir [chapitre 4 du tuto](04-capturer-les-trames.md)). Le reste (structure, champs, tables de contrôle) devrait être commun à la gamme, mais ce n'est pas garanti : voir « Ce qui peut différer sur votre poêle ».
+> Votre télécommande a sa propre adresse (blocs 1 à 3). Les valeurs données ici sont celles de ma télécommande : il faut capturer la vôtre (voir [chapitre 4 du tuto](04-capturer-les-trames.md)). Le reste (structure, champs, tables de contrôle) devrait être commun à la gamme, mais ce n'est pas garanti : voir « Ce qui peut différer sur votre poêle ».
 
 La télécommande d'origine :
 
@@ -54,7 +54,7 @@ La parité et le suffixe `11` sont vérifiés sur chaque bloc de chaque trame : 
 
 ## 3. Les 7 blocs
 
-| Bloc | Rôle | Exemple (télécommande de l'auteur, bits bruts) |
+| Bloc | Rôle | Exemple (ma télécommande, bits bruts) |
 |---|---|---|
 | 1 | adresse | `000100000000` |
 | 2 | adresse | `100010000100` |

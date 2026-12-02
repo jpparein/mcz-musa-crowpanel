@@ -69,7 +69,7 @@ arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,Partitio
   --build-path C:\ard\build .
 ```
 
-Les deux `-D...` sont les options utilisées par l'auteur pour le Wi-Fi/IPv6 du noyau 3.0.7 ; gardez-les telles quelles. Résultat attendu (environ 1,6 Mo, soit 9 % de la flash) :
+Les deux `-D...` sont les options que j'utilise pour le Wi-Fi/IPv6 du noyau 3.0.7 ; gardez-les telles quelles. Résultat attendu (environ 1,6 Mo, soit 9 % de la flash) :
 
 ```
 Le croquis utilise 1618241 octets (9%) de l'espace de stockage de programmes.

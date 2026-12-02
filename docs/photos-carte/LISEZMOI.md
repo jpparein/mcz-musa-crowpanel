@@ -1,6 +1,6 @@
 # Photos de la carte CrowPanel Advance 7" (V1.5, DIS02170A-1) - carte de remplacement recue le 27/11/2026
 
-Photos prises par l'auteur, dos de la carte, pour guider le cablage.
+Mes photos, dos de la carte, pour guider le cablage.
 
 | Fichier | Contenu |
 |---|---|

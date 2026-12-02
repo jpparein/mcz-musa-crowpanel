@@ -82,7 +82,7 @@ ADRESSE A COPIER DANS mcz_decode.h :
 etat lu : mode=MAN flamme=2 ventilo1=4 ventilo2=0 ventilo3=1 (trame complete)
 ```
 
-(Les valeurs ci-dessus sont celles de la télécommande de l'auteur ; les vôtres seront différentes pour l'adresse.)
+(Les valeurs ci-dessus sont celles de ma télécommande ; les vôtres seront différentes pour l'adresse.)
 
 **Ce que vous devez retrouver** si votre télécommande est de la même famille :
 
@@ -122,6 +122,6 @@ Recopiez ce tableau dans un fichier et remplissez-le au fur et à mesure (la lig
 
 Entre deux captures, laissez passer les 7 secondes de la télécommande. Gardez le `journal.txt` : il est précieux, et c'est lui qu'on utilise au chapitre suivant.
 
-Un exemple de capture complète, celle de l'auteur : [captures/journal_captures_brutes.txt](captures/journal_captures_brutes.txt).
+Un exemple de capture complète, la mienne : [captures/journal_captures_brutes.txt](captures/journal_captures_brutes.txt).
 
 Suite : [5. Décoder et vérifier](05-decoder-et-verifier.md)

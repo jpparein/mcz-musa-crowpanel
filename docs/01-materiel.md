@@ -4,14 +4,14 @@
 
 | Qté | Élément | Notes |
 |---|---|---|
-| 1 | **Elecrow CrowPanel Advance 7"** (ESP32-S3 N16R8, écran IPS 800×480, tactile, référence DIS02170A) | version **V1.5** de la carte (l'auteur a celle-ci). 16 Mo de flash, 8 Mo de PSRAM. |
+| 1 | **Elecrow CrowPanel Advance 7"** (ESP32-S3 N16R8, écran IPS 800×480, tactile, référence DIS02170A) | version **V1.5** de la carte (c'est la mienne). 16 Mo de flash, 8 Mo de PSRAM. |
 | 1 | **Module CC1101 433 MHz avec antenne** (type E07-M1101D ou équivalent) | la radio. Vérifier que c'est bien un module **433 MHz** avec antenne. Alimentation **3,3 V uniquement**. |
 | 7 | fils Dupont femelle-femelle (ou soudés) | des fils qui bougent font du bruit radio : à fixer (ruban, colle chaude, soudure) |
 | 1 | sonde **DHT22** (module 3 broches) | pour le thermostat (modes AUTO/ECO). À 20-30 cm de la carte, loin de sa chaleur. |
 | 1 | alimentation **USB 5 V** (1 A ou plus) | la carte s'alimente par son port USB-5V-IN |
 | 1 | câble USB de données | pour le premier envoi du programme |
 | — | **la télécommande d'origine (MAX LCD)** | indispensable pour capturer l'adresse et vérifier les trames |
-| 1 | support mural de tablette **à pinces** (facultatif) | celui de l'auteur : « Support mural iPad 360° en aluminium, tablettes 4,7-13" » de la marque **Lucrave** (Amazon, version **support mural court**, environ 20 euros). Base en aluminium vissée au mur, rotule 360°, pinces réglables de 11,9 à 24,5 cm : la carte est tenue par ses deux petits côtés. Voir chapitre 2, fixation murale. |
+| 1 | support mural de tablette **à pinces** (facultatif) | le mien : « Support mural iPad 360° en aluminium, tablettes 4,7-13" » de la marque **Lucrave** (Amazon, version **support mural court**, environ 20 euros). Base en aluminium vissée au mur, rotule 360°, pinces réglables de 11,9 à 24,5 cm : la carte est tenue par ses deux petits côtés. Voir chapitre 2, fixation murale. |
 
 Coût indicatif : la carte CrowPanel (environ 50 à 60 euros), le CC1101 (quelques euros), le DHT22 (quelques euros).
 
@@ -34,6 +34,6 @@ Les éléments à repérer : le port **USB-5V-IN** (alimentation et programmatio
 ## Avant de continuer : vérifier que la carte vit
 
 1. Branchez la carte en USB-5V-IN sur l'alimentation : elle doit afficher quelque chose (le programme d'usine d'Elecrow). Si l'écran reste noir, vérifiez le câble et l'alimentation.
-2. **Sauvegardez le firmware d'usine** avant de l'écraser, si vous voulez pouvoir revenir en arrière (l'auteur l'a fait ; la procédure est dans la documentation d'Elecrow).
+2. **Sauvegardez le firmware d'usine** avant de l'écraser, si vous voulez pouvoir revenir en arrière (je l'ai fait ; la procédure est dans la documentation d'Elecrow).
 
 Suite : [2. Câblage](02-cablage.md)

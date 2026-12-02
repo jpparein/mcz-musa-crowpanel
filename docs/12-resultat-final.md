@@ -1,6 +1,6 @@
 # 12. Le résultat final
 
-Voici ce que donne l'installation de l'auteur, une fois tout terminé : la carte au mur du salon, l'écran tactile qui pilote le poêle, et l'application sur les téléphones de la maison.
+Voici mon installation, une fois tout terminé : la carte au mur de mon salon, l'écran tactile qui pilote le poêle, et l'application sur nos téléphones.
 
 ## Au mur
 

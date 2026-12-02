@@ -61,14 +61,14 @@ Résultat une fois tout branché (CC1101 sur J9/J11 ; la sonde DHT22, décrite a
 ### Conseils
 
 - **Fixez les fils** (ruban, colle chaude, soudure). Un fil qui bouge ou une mauvaise broche donne un bruit radio constant et des captures illisibles.
-- **L'antenne** : laissez-la dégagée, loin d'une grande surface métallique. La carte et le poêle sont à portée raisonnable (l'auteur a réussi à 7 m à travers des murs) mais l'écoute de la télécommande se fait mieux à moins de 2 m.
+- **L'antenne** : laissez-la dégagée, loin d'une grande surface métallique. La carte et le poêle sont à portée raisonnable (chez moi, ça passe à 7 m à travers des murs) mais l'écoute de la télécommande se fait mieux à moins de 2 m.
 - **Fixation murale** : les blocs de fils Dupont dépassent du bord de la carte (photo ci-dessous). Avec un support de tablette à pince, la carte tient bien et les fils restent sur le côté ; entourez les connecteurs de ruban isolant (type chatterton) pour qu'un tirage ne les débranche pas.
 
 <img src="photos-carte/24-profil-fils-dupont.jpg" width="240" alt="Les fils Dupont dépassent du bord de la carte">
 
 *Figure 2.6 : vue de profil : les blocs de fils Dupont dépassent du bord de la carte.*
 
-Le montage final de l'auteur : la carte est tenue par un support mural de tablette à pinces (Lucrave, « support mural court », environ 20 euros, voir chapitre 1), dont les pinces serrent les deux petits côtés de la carte sans toucher l'écran, l'antenne du CC1101 dépasse en haut, l'alimentation USB part vers une prise murale, et la sonde DHT22 pend sous la carte.
+Mon montage final : la carte est tenue par un support mural de tablette à pinces (Lucrave, « support mural court », environ 20 euros, voir chapitre 1), dont les pinces serrent les deux petits côtés de la carte sans toucher l'écran, l'antenne du CC1101 dépasse en haut, l'alimentation USB part vers une prise murale, et la sonde DHT22 pend sous la carte.
 
 <img src="photos-carte/26-montage-final-mur.jpg" width="360" alt="La carte fixée au mur dans son support à pinces">
 
@@ -98,7 +98,7 @@ Sur la prise blanche **UART1-OUT** (ordre écrit sur la carte : IO19-RX1, IO20-T
 
 Placez la sonde à **20-30 cm de la carte** (l'écran chauffe un peu) et à l'abri du soleil et des courants d'air du poêle. Sans sonde valide, l'écran affiche `--.-` et le thermostat (modes AUTO et ECO) reste inactif ; le mode MAN fonctionne quand même.
 
-> **Pourquoi le `+` sur IO19 et pas sur 3V3** : une DHT22 peut se figer (une nuit, l'auteur l'a retrouvée muette, et une fois plusieurs heures sur la première version). Elle ne repart qu'en lui coupant le courant. Alimentée par IO19 (elle consomme à peine 1,5 mA), la carte le fait toute seule : après 2 minutes sans réponse, elle coupe la sonde 3 secondes puis la rallume, et le journal note « Sonde muette (ligne haute ou basse), courant coupé 3 s », puis « Sonde revenue après … échecs ». Si le `+` reste sur 3V3, tout marche aussi, mais une sonde figée le restera jusqu'au débranchement. Le firmware ignore aussi les valeurs aberrantes et affiche `--.-` si la sonde ne répond plus.
+> **Pourquoi le `+` sur IO19 et pas sur 3V3** : une DHT22 peut se figer (une nuit, je l'ai retrouvée muette, et une fois plusieurs heures sur la première version). Elle ne repart qu'en lui coupant le courant. Alimentée par IO19 (elle consomme à peine 1,5 mA), la carte le fait toute seule : après 2 minutes sans réponse, elle coupe la sonde 3 secondes puis la rallume, et le journal note « Sonde muette (ligne haute ou basse), courant coupé 3 s », puis « Sonde revenue après … échecs ». Si le `+` reste sur 3V3, tout marche aussi, mais une sonde figée le restera jusqu'au débranchement. Le firmware ignore aussi les valeurs aberrantes et affiche `--.-` si la sonde ne répond plus.
 
 ## 4. Vérification
 

@@ -2,7 +2,7 @@
 
 Une seule carte, un écran tactile 7", une puce radio à quelques euros : elle **remplace la télécommande d'origine** d'un poêle à pellets MCZ (Musa / Club Comfort Air 2.0, télécommande « MAX LCD », 434,5 MHz) et sert en plus une **application web** pour le téléphone et la tablette.
 
-Ce dépôt est un **tutoriel complet, de zéro** : il part de la télécommande d'origine, on **capture ses trames radio**, on les **décode**, puis on construit et on installe le firmware. À la fin, vous avez le même résultat que l'auteur, avec **votre** poêle et **votre** télécommande.
+Ce dépôt est un **tutoriel complet, de zéro** : il part de la télécommande d'origine, on **capture ses trames radio**, on les **décode**, puis on construit et on installe le firmware. À la fin, vous avez le même résultat que moi, avec **votre** poêle et **votre** télécommande.
 
 | Écran de la carte | Application sur téléphone | Onglet Extérieur |
 |---|---|---|
@@ -55,19 +55,19 @@ Pour la théorie de la méthode : [docs/PROTOCOLE.md](docs/PROTOCOLE.md) (les tr
 
 ## Statut honnête
 
-- Validé en réel sur **un** poêle MCZ Musa Comfort Air 2.0 (l'auteur) : émission, modes AUTO/ECO/NO AIR, programmes.
+- Validé en réel sur **un** poêle MCZ Musa Comfort Air 2.0 (le mien) : émission, modes AUTO/ECO/NO AIR, programmes.
 - La compatibilité avec d'autres modèles ou d'autres générations de télécommande est **non testée** : le chapitre 5 explique comment la vérifier avant d'émettre quoi que ce soit.
 - L'outil de capture (`firmware/capture_trames`) est une reprise de la méthode de la première version (ESP32 classique) : il compile pour la CrowPanel, mais son **premier essai réel avec la carte est à confirmer** par la première personne qui suit ce tuto (voir [docs/10-depannage.md](docs/10-depannage.md)).
 
 ## Avertissement
 
-Un poêle est un appareil de chauffage. Faites chaque premier essai **en étant présent**, une fonction à la fois, et ne laissez jamais un automatisme allumer le poêle sans surveillance tant qu'il n'est pas éprouvé. Projet personnel de rétro-ingénierie sur du matériel qui appartient à l'auteur, sans lien avec le fabricant MCZ ; « MCZ », « Musa », « Club » et « MAX LCD » sont des noms de leurs propriétaires, cités uniquement pour désigner le matériel compatible. Aucune garantie : vous l'utilisez à vos risques.
+Un poêle est un appareil de chauffage. Faites chaque premier essai **en étant présent**, une fonction à la fois, et ne laissez jamais un automatisme allumer le poêle sans surveillance tant qu'il n'est pas éprouvé. Projet personnel de rétro-ingénierie sur du matériel qui m'appartient, sans lien avec le fabricant MCZ ; « MCZ », « Musa », « Club » et « MAX LCD » sont des noms de leurs propriétaires, cités uniquement pour désigner le matériel compatible. Aucune garantie : vous l'utilisez à vos risques.
 
 ## Comment ce projet a été fait
 
 Ce projet est celui de **Jean-Philippe PAREIN** : le matériel, le choix des fonctions, l'architecture, les captures radio, les essais sur le poêle et **toutes les validations en réel** sont de lui, sur son propre matériel.
 
-Pour aller plus vite, l'auteur s'est fait aider par **Claude Code** (l'assistant d'IA d'Anthropic) à qui il a **délégué certaines tâches** : écriture et mise au point de morceaux de code, scripts d'analyse des trames, rédaction et mise en page de la documentation, captures d'écran. L'auteur a dirigé le travail, relu et testé chaque étape ; rien n'a été mis en service sur le poêle sans son essai en personne.
+Pour aller plus vite, je me suis fait aider par **Claude Code** (l'assistant d'IA d'Anthropic), à qui j'ai **délégué certaines tâches** : écriture et mise au point de morceaux de code, scripts d'analyse des trames, rédaction et mise en page de la documentation, captures d'écran. J'ai dirigé le travail, relu et testé chaque étape ; rien n'a été mis en service sur le poêle sans que je l'essaie moi-même.
 
 La première version (ESP32 classique + Raspberry Pi) reste disponible dans le dépôt [mcz-musa-esp32-telecommande](https://github.com/jpparein/mcz-musa-esp32-telecommande).
 

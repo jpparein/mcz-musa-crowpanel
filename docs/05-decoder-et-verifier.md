@@ -30,13 +30,13 @@ static const char MCZ_M2[] = "100010000100";
 static const char MCZ_M3[] = "011111001010";
 ```
 
-(Les valeurs du dépôt sont celles de la télécommande de l'auteur : sans changement, votre poêle n'obéira pas.) Le poêle ne réagit qu'à la télécommande qu'il a **appairée** : en réutilisant l'adresse de la vôtre, la carte est reconnue sans aucun appairage.
+(Les valeurs du dépôt sont celles de ma télécommande : sans changement, votre poêle n'obéira pas.) Le poêle ne réagit qu'à la télécommande qu'il a **appairée** : en réutilisant l'adresse de la vôtre, la carte est reconnue sans aucun appairage.
 
 > **Une seule télécommande à la fois.** Si vous gardez la télécommande d'origine allumée en même temps que la carte, le poêle recevra les ordres des deux. Pour l'usage normal, mettez la vraie télécommande de côté (ou sans piles).
 
 ## 3. Vérifier que les règles s'appliquent à votre poêle
 
-Le contrôle (blocs 6 et 7) est une fonction **XOR-linéaire** de l'état : changer un champ (flamme, ventilateur, mode) ajoute **toujours la même différence** au contrôle. Le firmware s'appuie sur des **tables de différences** (`mcz_tables.h`) établies sur la télécommande de l'auteur. Chez vous, ces tables sont soit identiques (même génération de télécommande : tant mieux), soit différentes (il faut alors les régénérer).
+Le contrôle (blocs 6 et 7) est une fonction **XOR-linéaire** de l'état : changer un champ (flamme, ventilateur, mode) ajoute **toujours la même différence** au contrôle. Le firmware s'appuie sur des **tables de différences** (`mcz_tables.h`) établies sur ma télécommande. Chez vous, ces tables sont soit identiques (même génération de télécommande : tant mieux), soit différentes (il faut alors les régénérer).
 
 Test de linéarité sur vos captures, avec vos propres trames uniquement :
 
@@ -44,7 +44,7 @@ Test de linéarité sur vos captures, avec vos propres trames uniquement :
 python lin.py
 ```
 
-Résultat attendu (exemple sur les captures de l'auteur) :
+Résultat attendu (exemple sur mes captures) :
 
 ```
 trames distinctes 46
@@ -59,11 +59,11 @@ paires: 2070 justes 0 fausses 0 hors espace
 | `incoherences` > 0 | une capture est abîmée (trame tronquée, parasite) : repérez-la, supprimez-la de `journal.txt`, relancez |
 | `fausses` > 0 de manière systématique | votre télécommande n'est pas de la même famille : retour au [PROTOCOLE.md](PROTOCOLE.md), §9 |
 
-Plus il y a de captures différentes, plus le « rang » monte ; avec 30 captures variées, on atteint 15 (valeur de l'auteur).
+Plus il y a de captures différentes, plus le « rang » monte ; avec 30 captures variées, on atteint 15 (ma valeur).
 
 ## 4. Comparer vos tables à celles du dépôt
 
-Le firmware contient les tables de l'auteur (`mcz_tables.h`). Pour savoir si elles valent aussi pour vous, **générez les vôtres** et comparez :
+Le firmware contient mes tables (`mcz_tables.h`). Pour savoir si elles valent aussi pour vous, **générez les vôtres** et comparez :
 
 ```powershell
 python gen_tables.py
@@ -74,7 +74,7 @@ Attention : ce script **écrit** `firmware/interface_v2/mcz_tables.h` et `mcz_au
 - Si `git diff` ne montre **aucune différence** (ou seulement des champs que vous n'avez pas capturés) : votre télécommande suit les mêmes règles. Revenez aux fichiers du dépôt (`git checkout firmware/interface_v2/mcz_tables.h firmware/interface_v2/mcz_autotest.h`) ou gardez les vôtres, c'est équivalent.
 - Si les tables diffèrent : **gardez les vôtres**. Ce sont elles qui font foi pour votre poêle ; le firmware calculera donc des trames adaptées à vos mesures.
 
-> Les captures de l'auteur ont servi à fabriquer ses tables ; si vous voulez les ajouter aux vôtres pour combler des trous (sur une télécommande de même famille uniquement), définissez la variable `MCZ_AVEC_TRAMES_AUTEUR=1` avant de lancer les scripts. Par défaut, seules **vos** captures sont utilisées.
+> Mes captures ont servi à fabriquer mes tables ; si vous voulez les ajouter aux vôtres pour combler des trous (sur une télécommande de même famille uniquement), définissez la variable `MCZ_AVEC_TRAMES_AUTEUR=1` avant de lancer les scripts. Par défaut, seules **vos** captures sont utilisées.
 
 ## 5. L'autotest du firmware
 

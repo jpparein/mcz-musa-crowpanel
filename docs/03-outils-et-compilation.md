@@ -69,10 +69,10 @@ arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,Partitio
   --build-path C:\ard\build .
 ```
 
-Les deux `-D...` sont les options que j'utilise pour le Wi-Fi/IPv6 du noyau 3.0.7 ; gardez-les telles quelles. Résultat attendu (environ 1,7 Mo, soit 10 % de la flash) :
+Les deux `-D...` sont les options que j'utilise pour le Wi-Fi/IPv6 du noyau 3.0.7 ; gardez-les telles quelles. Résultat attendu (environ 1,7 Mo, soit 9 % de la flash) :
 
 ```
-Le croquis utilise 1731441 octets (10%) de l'espace de stockage de programmes.
+Le croquis utilise 1670861 octets (9%) de l'espace de stockage de programmes.
 ```
 
 La première compilation dure plusieurs minutes (LVGL est gros) ; les suivantes sont beaucoup plus rapides si vous gardez le même `--build-path`.

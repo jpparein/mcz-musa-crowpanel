@@ -38,7 +38,7 @@
 - Le firmware est livré avec l'émission **bloquée** (`EMISSION_AUTORISEE false`). Vous ne la débloquez qu'au chapitre 7, après avoir vérifié l'autotest.
 - Ne laissez **jamais** un automatisme (programme, thermostat) allumer le poêle sans surveillance tant que vous ne l'avez pas vu faire plusieurs jours de suite ce que vous attendez.
 - Le poêle **n'émet rien** : la carte ne peut pas connaître son état réel. Elle affiche ce qu'elle a envoyé. Si quelqu'un appuie sur le panneau de secours du poêle, la carte ne le sait pas. Elle ne remplace pas les sécurités du poêle, qui restent actives.
-- **Garde-fous à connaître** : après un redémarrage de la carte, elle **n'envoie aucun ordre** tant que vous n'avez rien demandé ; une trame est envoyée au plus toutes les 3 s.
+- **Garde-fous à connaître** : après un redémarrage, la carte **n'envoie aucun ordre de marche ou d'arrêt** (en AUTO et ECO, le thermostat reprend simplement son réglage de puissance, sans bip) ; une trame est envoyée au plus toutes les 3 s.
 - N'ouvrez pas le poêle et ne touchez pas à sa carte électronique : ce projet n'en a pas besoin.
 - Ce projet n'a **aucun lien avec le fabricant**. Vérifiez que l'usage d'une télécommande alternative est compatible avec votre garantie.
 

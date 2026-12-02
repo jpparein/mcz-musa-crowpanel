@@ -34,6 +34,9 @@ struct CSerie { float p[CPT], e[CPT], c[CPT]; uint16_t np[CPT], ne[CPT], nc[CPT]
 #ifndef EMISSION_AUTORISEE
 #define EMISSION_AUTORISEE false
 #endif
+// L'emission exige aussi l'autotest au demarrage (12/12) : des tables fausses ne partent jamais vers le poele
+static bool g_autotest_ok = false;
+#define EMISSION_OK (EMISSION_AUTORISEE && g_autotest_ok)
 #include "page_web.h"   // pages du telephone, compressees (genere par outils/web_vers_h.py)
 #include <lvgl.h>
 #include "ecran_lovyan.h"
@@ -750,7 +753,7 @@ static esp_err_t web_info(httpd_req_t *r) {
   if (now > 1700000000) { struct tm t; localtime_r(&now, &t); snprintf(hh, sizeof hh, "\"%02d:%02d:%02d\"", t.tm_hour, t.tm_min, t.tm_sec); snprintf(dd, sizeof dd, "\"%02d/%02d/%04d\"", t.tm_mday, t.tm_mon + 1, t.tm_year + 1900); }
   jesc(WiFi.SSID().c_str(), ss, sizeof ss); snprintf(ip, sizeof ip, "%s", WiFi.localIP().toString().c_str());
   snprintf(j, sizeof j, "{\"version\":\"%s %s\",\"heure\":%s,\"date\":%s,\"ip\":\"%s\",\"wifi\":\"%s\",\"rssi\":%d,\"uptime\":%lu,\"radio\":%s,\"emission\":%s,\"sonde\":%s}",
-    __DATE__, __TIME__, hh, dd, ip, ss, (int)WiFi.RSSI(), (unsigned long)(millis() / 1000), radio_ok() ? "true" : "false", EMISSION_AUTORISEE ? "true" : "false", sonde_valide() ? "true" : "false");
+    __DATE__, __TIME__, hh, dd, ip, ss, (int)WiFi.RSSI(), (unsigned long)(millis() / 1000), radio_ok() ? "true" : "false", EMISSION_OK ? "true" : "false", sonde_valide() ? "true" : "false");
   { int k = strlen(j) - 1; j[k] = 0;
     snprintf(j + k, sizeof j - k, ",\"av\":{\"libre\":%u,\"mini\":%u,\"bloc\":%u,\"psram\":%u,\"temp\":%.0f,\"boots\":%u,\"prev\":%u}}",
       (unsigned)esp_get_free_heap_size(), (unsigned)esp_get_minimum_free_heap_size(), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
@@ -2015,7 +2018,7 @@ static void cc_patable(const uint8_t *v, int n) {
   radio_spi.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0)); radio_spi.transfer(0x3E | 0x40); for (int i = 0; i < n; i++) radio_spi.transfer(v[i]); radio_spi.endTransaction();
   digitalWrite(R_CSN, HIGH);
 }
-// Seul endroit qui emet vraiment. Appele uniquement si EMISSION_AUTORISEE vaut true.
+// Seul endroit qui emet vraiment. Appele uniquement si EMISSION_OK (emission autorisee et autotest 12/12).
 static void radio_emettre(const uint16_t *d, int n) {
   cc_cmd(0x36);                       // IDLE
   { uint32_t mot = (uint32_t)(434.5 * 65536.0 / 26.0 + 0.5); cc_reg(0x0D, (mot >> 16) & 0xFF); cc_reg(0x0E, (mot >> 8) & 0xFF); cc_reg(0x0F, mot & 0xFF); }
@@ -2062,10 +2065,13 @@ static void radio_autotest() {
     int x[18], y[18], x2[18], y2[18]; char mots[7][13];
     rd_base_depuis(v.a, x, y);
     bool ok = mcz_changer(x, y, (ChampMCZ)v.champ, v.valeur, x2, y2);
-    if (ok) { mcz_mots_depuis(x2, y2, mots); for (int m = 0; m < 7; m++) if (strcmp(mots[m], v.b[m]) != 0) ok = false; }
+    // blocs 4 a 7 seulement : les blocs 1 a 3 sont l'adresse, propre a chaque telecommande
+    if (ok) { mcz_mots_depuis(x2, y2, mots); for (int m = 3; m < 7; m++) if (strcmp(mots[m], v.b[m]) != 0) ok = false; }
     if (ok) justes++;
   }
-  Serial.printf("AUTOTEST generateur : %d/%d ; EMISSION : %s\n", justes, NB_VECTEURS, EMISSION_AUTORISEE ? "AUTORISEE" : "BLOQUEE");
+  g_autotest_ok = (justes == NB_VECTEURS);
+  Serial.printf("AUTOTEST generateur : %d/%d ; EMISSION : %s\n", justes, NB_VECTEURS, EMISSION_OK ? "AUTORISEE" : "BLOQUEE");
+  if (!g_autotest_ok) { const char *q = g_qui; g_qui = "Carte"; journalf(5, "Autotest radio %d/%d : émission bloquée", justes, NB_VECTEURS); g_qui = q; }
 }
 
 // Etat suppose au demarrage = etat memorise de l'ecran (aucun ordre renvoye au poele)
@@ -2095,13 +2101,13 @@ static void radio_sync() {
       rd_dern = millis();
       if (mcz_changer(rd_x, rd_y, CH_FAN1, f[0], a, b) && mcz_changer(a, b, CH_FAN2, f[1], c, d) && mcz_changer(c, d, CH_FAN3, f[2], e, g)) {
         mcz_drapeau(e, g, drap ? 1 : 0);
-        if (EMISSION_AUTORISEE) {
+        if (EMISSION_OK) {
           char mots[7][13]; static char flux[260]; static uint16_t imp[900];
           mcz_mots_depuis(e, g, mots);
           int nu = mcz_unites(mots, flux), ni = mcz_durees(flux, nu, 5, imp, 900);
           radio_emettre(imp, ni);
         }
-        Serial.printf("RADIO : NO AIR ventilos %d/%d/%d (%s)\n", f[0], f[1], f[2], EMISSION_AUTORISEE ? "envoye" : "BLOQUE");
+        Serial.printf("RADIO : NO AIR ventilos %d/%d/%d (%s)\n", f[0], f[1], f[2], EMISSION_OK ? "envoye" : "BLOQUE");
         for (int i = 0; i < 18; i++) { rd_x[i] = e[i]; rd_y[i] = g[i]; }
       }
       return;
@@ -2110,9 +2116,10 @@ static void radio_sync() {
   ChampMCZ ch = CH_MODE; int val = 0; bool besoin = false;
   int mv = rd_mode_voulu();
   if (mcz_valeur(rd_x, CH_MODE) != mv) { ch = CH_MODE; val = mv; besoin = true; }
-  else if (mv != 2 && !E.noair) {                           // eteint : rien d'autre ; NO AIR : pas encore gere ici
-    if (mv == 0 && mcz_valeur(rd_x, CH_FLAMME) != E.flamme) { ch = CH_FLAMME; val = E.flamme; besoin = true; }   // la flamme ne se regle qu'en MAN
-    else for (int i = 0; i < 3 && !besoin; i++) {
+  else if (mv != 2) {                                       // eteint : rien d'autre
+    // la flamme ne se regle qu'en MAN ; en NO AIR elle vaut 1 (comme la vraie telecommande), la flamme d'avant revient a la sortie
+    if (mv == 0 && mcz_valeur(rd_x, CH_FLAMME) != E.flamme) { ch = CH_FLAMME; val = E.flamme; besoin = true; }
+    else if (!E.noair) for (int i = 0; i < 3 && !besoin; i++) {   // en NO AIR, les ventilateurs sont geres plus haut (coupure a 5 min)
       ChampMCZ c = i == 0 ? CH_FAN1 : i == 1 ? CH_FAN2 : CH_FAN3;
       if (mcz_valeur(rd_x, c) != rd_vent_voulu(i)) { ch = c; val = rd_vent_voulu(i); besoin = true; }
     }
@@ -2122,13 +2129,13 @@ static void radio_sync() {
   rd_dern = millis();
   if (!mcz_changer(rd_x, rd_y, ch, val, x2, y2)) { Serial.printf("RADIO : valeur inconnue (champ %d, %d)\n", (int)ch, val); return; }
   mcz_drapeau(x2, y2, 1);                                    // action d'utilisateur : le poele confirme par un bip
-  if (EMISSION_AUTORISEE) {
+  if (EMISSION_OK) {
     char mots[7][13]; static char flux[260]; static uint16_t imp[900];
     mcz_mots_depuis(x2, y2, mots);
     int nu = mcz_unites(mots, flux), ni = mcz_durees(flux, nu, 5, imp, 900);
     radio_emettre(imp, ni);
   }
-  Serial.printf("RADIO : champ %d = %d (%s)\n", (int)ch, val, EMISSION_AUTORISEE ? "envoye" : "BLOQUE, rien emis");
+  Serial.printf("RADIO : champ %d = %d (%s)\n", (int)ch, val, EMISSION_OK ? "envoye" : "BLOQUE, rien emis");
   for (int i = 0; i < 18; i++) { rd_x[i] = x2[i]; rd_y[i] = y2[i]; }
 }
 
@@ -2140,7 +2147,7 @@ static void radio_sync() {
 static void radio_thermo() {
   static bool actif = false, aEnvoyer = false, ecoVeille = false, ecoPrec = false, nuitPrec = false;
   static int puis = 3; static uint32_t prochain = 0, dernierEnvoi = 0, ecoTenue = 0, ecoArretT = 0;
-  bool ok = EMISSION_AUTORISEE && radio_ok() && rd_ok && E.marche && (E.mode == 1 || E.mode == 2) && mcz_valeur(rd_x, CH_MODE) == rd_mode_voulu();
+  bool ok = EMISSION_OK && radio_ok() && rd_ok && E.marche && (E.mode == 1 || E.mode == 2) && mcz_valeur(rd_x, CH_MODE) == rd_mode_voulu();
   if (!ok) { actif = false; aEnvoyer = false; return; }
   if (!actif) {
     actif = true; puis = mcz_valeur(rd_x, CH_FLAMME);

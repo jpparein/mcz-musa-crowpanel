@@ -95,7 +95,7 @@ Sur la prise blanche **UART1-OUT** (ordre écrit sur la carte : IO19-RX1, IO20-T
 
 *Figure 2.9 : la sonde DHT22 et ses trois fils (sur cette photo, le « + » est encore sur 3V3 : mettez-le sur IO19).*
 
-Placez la sonde **sous la carte** (comme sur la figure 2.7), à l'abri du soleil et des courants d'air du poêle, puis réglez la **correction de la sonde** (voir ci-dessus). Sans sonde valide, l'écran affiche `--.-` et le thermostat (modes AUTO et ECO) reste inactif ; le mode MAN fonctionne quand même.
+Placez la sonde **sous la carte** (comme sur la figure 2.7), à l'abri du soleil et des courants d'air du poêle, puis réglez la **correction de la sonde** (voir ci-dessus). Sans sonde valide, l'écran affiche `--.-` et le thermostat (modes AUTO et ECO) ne modifie plus la puissance, qui reste à son dernier niveau ; le mode MAN fonctionne normalement.
 
 > **Pourquoi le `+` sur IO19 et pas sur 3V3** : une DHT22 peut se figer (une nuit, je l'ai retrouvée muette, et une fois plusieurs heures sur la première version). Elle ne repart qu'en lui coupant le courant. Alimentée par IO19 (elle consomme à peine 1,5 mA), la carte le fait toute seule : après 2 minutes sans réponse, elle coupe la sonde 3 secondes puis la rallume, et le journal note « Sonde muette (ligne haute ou basse), courant coupé 3 s », puis « Sonde revenue après … échecs ». Si le `+` reste sur 3V3, tout marche aussi, mais une sonde figée le restera jusqu'au débranchement. Le firmware ignore aussi les valeurs aberrantes et affiche `--.-` si la sonde ne répond plus.
 

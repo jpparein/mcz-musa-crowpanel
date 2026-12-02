@@ -69,9 +69,9 @@ Le firmware contient mes tables (`mcz_tables.h`). Pour savoir si elles valent au
 python gen_tables.py
 ```
 
-Attention : ce script **écrit** `firmware/interface_v2/mcz_tables.h` et `mcz_autotest.h` à partir de *vos* captures (il écrase les fichiers du dépôt). Faites d'abord une copie de sauvegarde de ces deux fichiers (`git` suffit : `git diff` montre la différence).
+Attention : ce script **écrit** `firmware/interface_v2/mcz_tables.h` et `mcz_autotest.h` à partir de *vos* captures (il écrase les fichiers du dépôt). Faites d'abord une copie de sauvegarde de ces deux fichiers (`git` suffit : `git diff` montre la différence). Mettez votre adresse dans `mcz_decode.h` (§2) **avant** de lancer le script : il la reprend dans l'autotest.
 
-- Si `git diff` ne montre **aucune différence** (ou seulement des champs que vous n'avez pas capturés) : votre télécommande suit les mêmes règles. Revenez aux fichiers du dépôt (`git checkout firmware/interface_v2/mcz_tables.h firmware/interface_v2/mcz_autotest.h`) ou gardez les vôtres, c'est équivalent.
+- Comparez les **valeurs entre guillemets** de `mcz_tables.h` (l'autotest, lui, change toujours : ses cas sont tirés de vos captures). Si elles sont identiques (ou s'il manque seulement des valeurs que vous n'avez pas capturées) : votre télécommande suit les mêmes règles. Revenez à `mcz_tables.h` du dépôt (`git checkout firmware/interface_v2/mcz_tables.h`) ou gardez le vôtre, c'est équivalent.
 - Si les tables diffèrent : **gardez les vôtres**. Ce sont elles qui font foi pour votre poêle ; le firmware calculera donc des trames adaptées à vos mesures.
 
 > Mes captures ont servi à fabriquer mes tables ; si vous voulez les ajouter aux vôtres pour combler des trous (sur une télécommande de même famille uniquement), définissez la variable `MCZ_AVEC_TRAMES_AUTEUR=1` avant de lancer les scripts. Par défaut, seules **vos** captures sont utilisées.
@@ -84,7 +84,9 @@ Le firmware rejoue au démarrage 12 cas « trame réelle A → un champ change �
 AUTOTEST generateur : 12/12 ; EMISSION : BLOQUEE
 ```
 
-C'est la ligne que vous guettez au chapitre 6 : **12/12** veut dire que le calcul des trames est exact sur les cas de test. Si vous avez régénéré `mcz_autotest.h` à partir de vos captures, c'est **votre** jeu de test.
+C'est la ligne que vous guettez au chapitre 6 : **12/12** veut dire que le calcul des trames est exact sur les cas de test. L'autotest ne compare pas l'adresse (blocs 1 à 3) : il reste valable avec la vôtre. Si vous avez régénéré `mcz_autotest.h` à partir de vos captures, c'est **votre** jeu de test.
+
+Si le résultat n'est pas 12/12, **l'émission reste bloquée**, même avec `EMISSION_AUTORISEE true` : des tables fausses ne peuvent pas partir vers le poêle. Le journal de la carte le note (« Autotest radio … : émission bloquée »).
 
 ## 6. Pour aller plus loin
 

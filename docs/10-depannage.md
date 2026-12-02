@@ -30,10 +30,10 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges rencon
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
-| `AUTOTEST generateur : 0/12` (ou moins de 12) | vecteurs d'autotest d'une autre télécommande, ou tables modifiées | régénérer `mcz_tables.h` et `mcz_autotest.h` avec `gen_tables.py` (chapitre 5) |
+| `AUTOTEST generateur : 0/12` (ou moins de 12), émission bloquée | tables d'une autre génération de télécommande, ou tables modifiées | régénérer `mcz_tables.h` et `mcz_autotest.h` avec `gen_tables.py` à partir de vos captures (chapitre 5) |
 | `EMISSION : BLOQUEE` alors que vous voulez émettre | `EMISSION_AUTORISEE false` | le passer à `true` dans `secrets.h` (chapitre 7) |
 | la carte redémarre en boucle | alimentation insuffisante, ou programme bloqué (chien de garde) | alimentation 5 V, 2 A conseillé ; regarder le port série ; le journal indique la cause (Réglages, Avancé) |
-| le Wi-Fi « MCZ-Poele » n'apparaît pas | la carte est déjà connectée à votre box | normal : il ne revient que si le réseau enregistré est absent ou si vous le demandez (Réglages, Wi-Fi) |
+| le Wi-Fi « MCZ-Poele » n'apparaît pas | il ne s'ouvre que sur demande | sur l'écran : Réglages, Wi-Fi, bouton « Connecter la carte à mon Wi-Fi avec mon téléphone » (il se ferme seul au bout de 10 minutes) |
 | connexion Wi-Fi impossible | mot de passe faux, ou box en 5 GHz seulement | l'ESP32 n'utilise que le 2,4 GHz |
 
 ## À l'émission
@@ -54,7 +54,7 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges rencon
 | Symptôme | Cause probable | Solution |
 |---|---|---|
 | l'écran affiche `--.-` | sonde non branchée, mal branchée, ou figée | vérifier IO20, IO19 (le `+`), GND (chapitre 2, §3) ; le journal dit si la carte a coupé et rallumé la sonde (« Sonde muette … courant coupé 3 s ») ; si elle reste muette, la changer |
-| le thermostat reste inactif | pas de mesure valide | idem ; le mode MAN fonctionne sans sonde |
+| la puissance ne change plus en AUTO ou ECO | pas de mesure valide de la sonde : le thermostat garde la dernière puissance | idem ; le mode MAN fonctionne sans sonde |
 | température un peu trop haute ou trop basse | la carte chauffe un peu la sonde placée dessous, ou la sonde est près du poêle | régler la **correction de la sonde** (Réglages, − et + par 0,1 °C) en comparant avec un autre thermomètre ; éloigner la sonde du poêle et du soleil |
 
 ## Application web

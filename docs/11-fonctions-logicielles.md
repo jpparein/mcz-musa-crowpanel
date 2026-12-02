@@ -42,7 +42,8 @@ Les ordres venant du web ne touchent pas directement le poêle : ils sont **dép
 Sécurités :
 
 - **`EMISSION_AUTORISEE`** (dans `secrets.h`) : à `false`, la carte **n'émet rien**, elle simule. C'est le réglage par défaut.
-- **Aucun ordre automatique au redémarrage** : la carte ne rallume jamais le poêle parce qu'elle vient de redémarrer.
+- **Pas d'ordre de marche ou d'arrêt au redémarrage** : la carte reprend l'état mémorisé sans rien envoyer ; seul le thermostat (AUTO, ECO) reprend son réglage de puissance, sans bip.
+- **Autotest obligatoire** : si l'autotest du démarrage n'est pas à 12/12, l'émission reste bloquée, même avec `EMISSION_AUTORISEE true`, et le journal le note.
 - Les trames « de maintien » (thermostat, NO AIR) sont envoyées **sans bip** (drapeau d'action à 0) ; seuls les ordres venant d'une personne font biper le poêle.
 
 ## 4. Le thermostat (modes AUTO et ECO)
@@ -52,14 +53,14 @@ Fonction `radio_thermo`, qui reproduit **la règle mesurée sur la vraie téléc
 - une fois par minute, on compare la consigne à la température **entière** (virgule ignorée) : en dessous, la flamme monte d'un cran ; au-dessus, elle descend d'un cran (de 1 à 5) ;
 - la trame est **renvoyée au moins toutes les 20 minutes** (le poêle l'attend) ;
 - **ECO** : si la consigne est tenue 20 minutes, le poêle s'arrête ; il se rallume à consigne − 2 °C (au moins 5 minutes après l'arrêt) ;
-- **NO AIR** : flamme à 1 et ventilateurs coupés après 5 minutes ; les autres réglages sont verrouillés ;
-- **sécurité** : le thermostat est **inactif tant qu'il n'y a pas de mesure de sonde récente** (`sonde_valide`). Le mode MAN n'en dépend pas.
+- **NO AIR** : flamme à 1 (aussi en MAN, comme la vraie télécommande ; la flamme d'avant revient à la sortie) et ventilateurs coupés après 5 minutes ; les autres réglages sont verrouillés ;
+- **sécurité** : sans mesure de sonde récente (`sonde_valide`), le thermostat **ne modifie plus la puissance** (elle reste à son dernier niveau, renvoyée toutes les 20 minutes) et ECO ne déclenche ni arrêt ni rallumage. Le mode MAN n'en dépend pas.
 
 ## 5. La sonde de température et d'humidité (DHT22)
 
 - Une tâche dédiée (`tache_dht`) lit la sonde toutes les **5 secondes** sur **IO20** (une seule ligne de données, protocole propre au DHT22). La sonde est alimentée par **IO19** : après 2 minutes sans réponse, la carte lui coupe le courant 3 secondes pour la débloquer, et le note au journal.
 - Les valeurs **aberrantes** sont rejetées (température hors de −10 à 45 °C, humidité hors de 0 à 100 %, saut de plus de 3 °C d'une lecture à l'autre) ; la valeur utilisée est la **médiane des 5 dernières mesures**, ce qui élimine les parasites isolés.
-- Si la sonde ne répond plus, l'écran affiche `--.-` et le thermostat s'arrête (voir §4).
+- Si la sonde ne répond plus, l'écran affiche `--.-` et le thermostat ne modifie plus la puissance (voir §4).
 - La **correction de la sonde** (Réglages) ajoute un décalage fixe à la température affichée et utilisée par le thermostat.
 - L'**humidité** s'affiche à côté de la température, sur l'écran et sur le web.
 
@@ -88,7 +89,7 @@ Fonction `radio_thermo`, qui reproduit **la règle mesurée sur la vraie téléc
 
 | Fonction | Comportement |
 |---|---|
-| Première connexion | la carte ouvre un Wi-Fi **« MCZ-Poele »** avec une page de configuration (choix du réseau, mot de passe) |
+| Première connexion | sur demande (écran : Réglages, Wi-Fi), la carte ouvre un Wi-Fi **« MCZ-Poele »** avec une page de configuration (choix du réseau, mot de passe) ; il se ferme seul au bout de 10 minutes |
 | Réseau enregistré | la carte s'y reconnecte seule ; si le réseau disparaît plus de **5 minutes**, elle **redémarre** pour le retrouver (thermostat et programmes continuent pendant ce temps) |
 | Chien de garde | redémarrage si le programme est bloqué plus de 20 secondes (`esp_task_wdt`) ; la **cause du dernier redémarrage** est notée (Avancé, Diagnostic) |
 | OTA | mise à jour du firmware **par Wi-Fi**, protégée par `OTA_MDP` (chapitre 6, §8) |

@@ -44,9 +44,9 @@ Ce dépôt est un **tutoriel de zéro** : il part de la télécommande d'origine
 - Modes **MAN** (je choisis la flamme), **AUTO** (je choisis la température), **ECO** (comme AUTO, mais le poêle s'arrête quand la consigne est tenue 20 minutes et se rallume 2 °C plus bas).
 - **NO AIR** (la lune) : flamme à 1 et ventilateurs coupés au bout de 5 minutes, pour dormir au calme.
 - **SLEEP** : une heure d'extinction, par pas de 10 minutes.
-- **Thermostat dans la carte** : les règles AUTO et ECO de la télécommande d'origine, reproduites à l'identique. Il s'arrête de lui-même si la sonde ne répond plus.
+- **Thermostat dans la carte** : les règles AUTO et ECO de la télécommande d'origine, reproduites à l'identique. Sans mesure récente de la sonde, il ne modifie plus la puissance (elle reste à son dernier niveau).
 - Ordres envoyés par radio avec un minutage exact (périphérique RMT de la puce) : le poêle bipe à chaque ordre, comme avec sa télécommande.
-- **Aucun ordre au redémarrage** : la carte ne rallume jamais le poêle parce qu'elle vient de redémarrer.
+- **Pas d'ordre de marche ou d'arrêt au redémarrage** : la carte ne rallume jamais le poêle parce qu'elle vient de redémarrer ; en AUTO et ECO, le thermostat reprend simplement son réglage, sans bip.
 
 ### Programmes de la semaine
 - Plusieurs programmes : jours, heure de début et de fin (la fin peut passer minuit), mode, consigne ou flamme, ventilateurs.

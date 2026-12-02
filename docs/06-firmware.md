@@ -39,11 +39,11 @@ Vérifiez aussi trois choses dans le code (elles sont propres à mon installatio
 
 - votre **adresse** dans `mcz_decode.h` (chapitre 5) ;
 - le **fuseau horaire** : `configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", ...)` dans `interface_v2.ino` est celui de la France (heure d'été automatique). Changez-le si besoin ;
-- le **nom du Wi-Fi temporaire** (« MCZ-Poele », mot de passe « poele1234 ») : il ne sert qu'à la première connexion.
+- le **nom du Wi-Fi temporaire** (« MCZ-Poele », mot de passe « poele1234 ») : il ne sert qu'à connecter la carte à votre box.
 
 ## 3. Compiler
 
-Voir le [chapitre 3](03-outils-et-compilation.md), §5. Vous devez obtenir environ **1,7 Mo (10 %)**.
+Voir le [chapitre 3](03-outils-et-compilation.md), §5. Vous devez obtenir environ **1,7 Mo (9 %)**.
 
 Si la page web a été modifiée, générez d'abord `page_web.h` (depuis la racine du dépôt) :
 
@@ -82,13 +82,14 @@ Sur l'écran, l'interface tactile s'affiche (accueil, poêle, programmes, extér
 
 ## 6. Connecter la carte au Wi-Fi
 
-Au premier démarrage la carte ne connaît pas votre box. Elle crée un **Wi-Fi temporaire** :
+Au premier démarrage, la carte ne connaît pas votre box. Pour la connecter, elle crée un **Wi-Fi temporaire**, à votre demande :
 
-1. Sur votre téléphone, connectez-vous au réseau **« MCZ-Poele »** (mot de passe `poele1234`).
-2. Une page s'ouvre (sinon ouvrez `http://192.168.4.1` dans le navigateur).
-3. Touchez le nom de **votre** réseau dans la liste, tapez son mot de passe, validez.
+1. Sur l'écran de la carte, ouvrez **Réglages**, touchez la case **Wi-Fi**, puis le bouton **« Connecter la carte à mon Wi-Fi avec mon téléphone »**. Le réseau « MCZ-Poele » apparaît.
+2. Sur votre téléphone, connectez-vous au réseau **« MCZ-Poele »** (mot de passe `poele1234`).
+3. Une page s'ouvre (sinon ouvrez `http://192.168.4.1` dans le navigateur).
+4. Touchez le nom de **votre** réseau dans la liste, tapez son mot de passe, validez.
 
-La carte se connecte et **mémorise** le réseau : elle y retourne toute seule après une coupure (et si le Wi-Fi reste absent plus de 5 minutes, elle redémarre pour retenter proprement). Si le mot de passe est faux, le réseau « MCZ-Poele » revient pour que vous recommenciez.
+La carte se connecte et **mémorise** le réseau : elle y retourne toute seule après une coupure (et si le Wi-Fi reste absent plus de 5 minutes, elle redémarre pour retenter proprement). Si le mot de passe est faux, le réseau « MCZ-Poele » revient pour que vous recommenciez. Sans réglage, il se ferme seul au bout de 10 minutes.
 
 Pour retrouver l'adresse IP de la carte : onglet **Réglages**, rubrique **Wi-Fi**, sur l'écran. Notez-la, et réservez-la dans votre box (« bail DHCP statique ») pour qu'elle ne change pas.
 

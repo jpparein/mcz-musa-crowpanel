@@ -4,7 +4,7 @@ import lin,enc
 F=lin.frames()
 R,piv,inc,base=lin.solve(F)
 REF={'fan1':2,'fan2':2,'fan3':2,'flame':3,'mode':0}
-VALS={'fan1':range(0,7),'fan2':range(0,7),'fan3':range(0,7),'flame':range(1,6),'mode':[0,2,4,6]}
+VALS={'fan1':range(0,7),'fan2':range(0,7),'fan3':range(0,7),'flame':range(0,6),'mode':[0,2,4,6]}
 DY={f:{v:lin.apply(R,piv,lin.delta(f,REF[f],v)) for v in VALS[f]} for f in REF}
 def changer(x,y,champ,nouveau):
     """x : 18 bits M4+M5, y : 18 bits M6+M7 (domaine cumule). Retourne (x',y')."""

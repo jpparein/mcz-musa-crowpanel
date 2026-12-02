@@ -15,7 +15,7 @@ C'est le moment sensible : la carte va **envoyer des ordres au poêle**. On avan
 
 La carte n'a aucun moyen de **lire** l'état du poêle (il n'émet rien). Elle se souvient de ce qu'elle a envoyé. Au premier lancement, réglez donc l'écran sur l'état réel du poêle : mode, flamme, ventilateurs. Par exemple, poêle arrêté : le bouton marche/arrêt doit indiquer « arrêté ». Sans cela, le premier ordre enverra des valeurs que le poêle n'a pas.
 
-Après un redémarrage de la carte, elle **n'envoie aucun ordre**.
+Après un redémarrage, la carte **n'envoie aucun ordre de marche ou d'arrêt**. En AUTO et ECO, le thermostat reprend son réglage de puissance (trames sans bip).
 
 ## 2. Débloquer l'émission
 
@@ -55,7 +55,7 @@ Le bip du poêle est votre **accusé de réception** : à chaque ordre venant de
 | Thermostat **AUTO** | pièce plus froide que la consigne : la puissance monte d'**un cran par minute** jusqu'à 5. Pièce à la consigne ou plus chaude : elle descend d'un cran par minute jusqu'à 1 (le poêle **ne s'éteint pas**). |
 | **ECO** | quand la consigne est tenue **20 minutes**, la carte envoie l'arrêt (veille). Le poêle se rallume quand la pièce perd **2 °C**, au moins 5 min après l'arrêt. |
 | **Programme** de la semaine | à l'heure prévue, le poêle démarre/arrête, avec le mode, la flamme et les ventilateurs du programme |
-| **Redémarrage** de la carte (débranchez-la un instant) | rien n'est envoyé au poêle au retour du courant |
+| **Redémarrage** de la carte (débranchez-la un instant) | aucun ordre de marche ou d'arrêt au retour du courant ; en AUTO et ECO, le thermostat reprend son réglage (sans bip) |
 | **Coupure Wi-Fi** | l'écran et le thermostat continuent de fonctionner ; l'application web revient dès que le Wi-Fi revient |
 
 Le **journal** (Réglages, Journal, ou l'écran) garde les actions : qui (l'écran, un téléphone nommé, un programme, la carte) et quand.

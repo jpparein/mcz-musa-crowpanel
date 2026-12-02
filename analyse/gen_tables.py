@@ -7,7 +7,7 @@ nmax={'fan1':7,'flame':8,'mode':8,'fan2':7,'fan3':7}
 o=["// ============================================================",
 "// Tables de controle des trames MCZ (fichier genere automatiquement)",
 "// Pour chaque champ et chaque valeur : l'effet sur les 18 bits de controle",
-"// (blocs 6 et 7). Calcule a partir de 47 trames reelles de la telecommande.",
+"// (blocs 6 et 7). Calcule a partir de %d trames reelles de la telecommande." % len(genref.F),
 "// ============================================================",
 "#pragma once"]
 for f in ['fan1','flame','mode','fan2','fan3']:
@@ -23,7 +23,10 @@ o.append(f'static const char DY_DRAPEAU[] = "{bs(lin.apply(genref.R,genref.piv,d
 open(SK+'mcz_tables.h','w',encoding='utf-8').write('\n'.join(o)+'\n')
 
 # ---- vecteurs d'autotest : de vraies trames A -> B (un seul champ change) ----
-M123=("000100000000","100010000100","011111001010")
+import re
+# adresse de la telecommande : lue dans mcz_decode.h (les blocs 1 a 3 ne servent pas a l'autotest, mais restent coherents)
+M123=tuple(re.findall(r'MCZ_M[123]\[\] = "([01]{12})"',open(SK+"mcz_decode.h",encoding="utf-8").read()))
+assert len(M123)==3, "adresse introuvable dans mcz_decode.h"
 random.seed(3)
 paires=[]
 for A,B in itertools.permutations(genref.F,2):

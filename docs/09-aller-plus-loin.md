@@ -2,7 +2,7 @@
 
 ## L'onglet Extérieur (facultatif)
 
-La carte peut afficher la météo de **votre jardin** si elle trouve une petite API sur votre réseau. J'utilise ma propre station météo sur un Raspberry Pi ([raspberry-pi-station-meteo](https://github.com/jpparein/raspberry-pi-station-meteo)). Pour l'activer, dans `secrets.h` :
+L'onglet Extérieur est un **complément** : il affiche les données de ma station météo du jardin, un autre de mes projets, publié ici : [raspberry-pi-station-meteo](https://github.com/jpparein/raspberry-pi-station-meteo) (Raspberry Pi et capteurs). Si vous l'installez, la carte la lit directement ; sinon, n'importe quelle API au même format convient (voir le tableau ci-dessous). Pour l'activer, dans `secrets.h` :
 
 ```cpp
 #define METEO_URL "http://192.168.1.50/meteo/api.php"
@@ -28,10 +28,10 @@ Les codes météo (`code`) sont les codes numériques **WMO** (ceux d'Open-Meteo
 La page est **un seul fichier** : `firmware/interface_v2/web/telecommande.html` (HTML, CSS et JavaScript). Après toute modification :
 
 ```powershell
-python outils\web_vers_h.py     # compresse la page dans page_web.h
+python outils\web_vers_h.py     # depuis la racine du dépôt : compresse la page dans page_web.h
 ```
 
-puis recompilez et envoyez (chapitre 6). La page est servie compressée par la carte ; elle tient en environ 24 Ko.
+puis recompilez et envoyez (chapitre 6). La page est servie compressée par la carte ; elle tient en environ 25 Ko.
 
 Les adresses de l'API de la carte, si vous voulez écrire votre propre application :
 
@@ -43,10 +43,11 @@ Les adresses de l'API de la carte, si vous voulez écrire votre propre applicati
 | `/api/prog` | GET / POST | programmes de la semaine |
 | `/api/reglages` | GET | réglages |
 | `/api/exterieur` | GET | données météo |
-| `/api/info`, `/api/journal` | GET | informations de la carte, journal |
+| `/api/info`, `/api/journal`, `/api/courbe` | GET | informations de la carte, journal, courbe de température |
+| `/api/sauvegarde`, `/api/restaurer` | GET, POST | sauvegarde et restauration des réglages et des programmes |
 | `/api/redemarrer` | POST | redémarre la carte |
 
-> Cette API n'est **pas protégée par mot de passe** : elle est faite pour le réseau de la maison. Ne l'exposez pas sur internet.
+> Cette API n'est **pas protégée par mot de passe** : elle est faite pour le réseau de la maison. Ne l'exposez jamais directement sur internet ; pour l'extérieur, passez par un reverse proxy avec mot de passe ([chapitre 8, §2](08-utilisation.md#2-lapplication-web)).
 
 ## Modifier l'écran
 
@@ -58,9 +59,7 @@ Le programme `interface_v2.ino` dessine l'écran avec LVGL 8 (polices avec accen
 ## Idées pour la suite
 
 - **Alertes sur le téléphone** (sonde perdue, poêle arrêté en ECO, carte redémarrée) : possible avec un service de notifications (ntfy, Telegram). Ne mettez jamais un jeton dans un fichier du dépôt.
-- **Application installable** : pour l'installer sur l'écran d'accueil comme une vraie application, il faut du HTTPS (par exemple un reverse proxy nginx sur un Raspberry Pi, ou un VPN comme Tailscale).
-- **Courbe de température sur 24 h** avec la sonde.
-- **Mot de passe** ou code sur l'application web.
+- **Page de connexion dans la carte**, pour que l'application installée sur un iPhone fonctionne aussi depuis l'extérieur (iOS n'affiche pas la fenêtre de mot de passe du reverse proxy dans une application de l'écran d'accueil).
 
 ## Retour d'expérience
 

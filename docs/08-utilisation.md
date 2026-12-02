@@ -4,13 +4,13 @@ Ce chapitre présente chaque page, **d'abord sur l'écran de la carte, puis dans
 
 ## 1. L'écran de la carte
 
-Cinq pages, choisies par la barre du bas : **Accueil**, **Poêle**, **Programmes**, **Extérieur**, **Réglages**. En haut à droite de chaque page, l'**heure**.
+Cinq pages, choisies par la barre du bas : **Accueil**, **Poêle**, **Programmes**, **Extérieur**, **Réglages**. En haut à gauche de chaque page, l'**heure**.
 
 ### 1.1 Accueil : le tableau de bord
 
 <img src="photos-ecran/25-ecran-accueil.jpg" width="560" alt="Page Accueil de l'écran de la carte">
 
-*Figure 8.1 : la page Accueil. En haut, l'état du poêle (ici « allumé · AUTO · flamme 1 ») ; au centre, la température de la pièce, la consigne et l'humidité de la sonde ; le bouton **Courbe** ouvre l'évolution de la température.*
+*Figure 8.1 : la page Accueil. En haut, l'état du poêle (ici « Poêle allumé - AUTO - flamme 1 ») ; au centre, la température de la pièce, la consigne et l'humidité de la sonde ; le bouton **Courbe** ouvre l'évolution de la température.*
 
 C'est la page de repos : on lit tout d'un coup d'œil sans rien toucher. Le bouton **Courbe** affiche la température de la pièce, de l'extérieur et la consigne sur **6 h, 24 h ou 7 jours** (une mesure toutes les 5 minutes ; la courbe survit au redémarrage, elle est enregistrée toutes les 2 h).
 
@@ -34,8 +34,7 @@ C'est la page de repos : on lit tout d'un coup d'œil sans rien toucher. Le bout
 
 ### 1.3 Programmes
 
-Plusieurs programmes par semaine : **jours**, **heure de début et de fin** (la fin peut passer minuit), **mode**, **consigne** ou **flamme**, **ventilateurs**. **C'est la carte qui les exécute**, sans serveur ni internet. Un programme peut être décoché sans être effacé.
-
+Plusieurs programmes par semaine : **jours**, **heure de début et de fin** (la fin peut passer minuit), **mode**, **consigne** ou **flamme**, **ventilateurs**. **C'est la carte qui les exécute**, sans serveur ni internet. Un programme peut être décoché sans être effacé. L'onglet Programmes de l'application web montre la même liste (figure 8.6).
 
 ### 1.4 Extérieur
 
@@ -43,7 +42,7 @@ Plusieurs programmes par semaine : **jours**, **heure de début et de fin** (la 
 
 *Figure 8.3 : la page Extérieur : température et ciel du moment, prévisions **heure par heure** (ici de 14 h à 20 h) et sur **7 jours**, avec la probabilité de pluie.*
 
-Cette page demande une petite API météo sur votre réseau (facultatif, [chapitre 9](09-aller-plus-loin.md)). Sans elle, la page reste vide et le reste du système fonctionne normalement.
+Cette page affiche les données de ma station météo du jardin ([raspberry-pi-station-meteo](https://github.com/jpparein/raspberry-pi-station-meteo)), ou de toute API au même format (facultatif, [chapitre 9](09-aller-plus-loin.md)). Sans elle, la page reste vide et le reste du système fonctionne normalement.
 
 ### 1.5 Réglages
 

@@ -48,8 +48,10 @@ Ce dépôt est un **tutoriel complet, de zéro** : il part de la télécommande 
 - **Journal** avec *qui* a fait quoi (« Écran », le nom du téléphone, « Programme », « Thermostat »).
 - **Sauvegarde et restauration** des réglages et des programmes dans un fichier.
 
-### Extérieur (facultatif)
-- Météo du moment, humidité, pression, **qualité de l'air**, lever et coucher du soleil, **UV**, prévisions **heure par heure** et sur **7 jours**, si vous avez une API météo compatible.
+### Extérieur (complément facultatif)
+- L'onglet Extérieur affiche les données de **ma station météo du jardin**, un autre de mes projets : [raspberry-pi-station-meteo](https://github.com/jpparein/raspberry-pi-station-meteo) (Raspberry Pi et capteurs).
+- Météo du moment, humidité, pression, **qualité de l'air**, lever et coucher du soleil, **UV**, prévisions **heure par heure** et sur **7 jours**.
+- Sans cette station (ou une API au même format, chapitre 9), l'onglet reste vide et tout le reste fonctionne.
 
 ### Fiabilité et entretien
 - Connexion au Wi-Fi **sans toucher au code** (réseau « MCZ-Poele » et page de réglage).
@@ -78,7 +80,7 @@ Le **protocole radio** de ces poêles n'était documenté nulle part : il est d�
 | 11 | [Les fonctions du logiciel](docs/11-fonctions-logicielles.md) | comprendre le firmware en détail : radio, thermostat, programmes, journal, courbe, API web, mémoire |
 | 12 | [Le résultat final](docs/12-resultat-final.md) | voir l'installation terminée : photos au mur, application, coût et temps |
 
-Pour la théorie de la méthode : [docs/PROTOCOLE.md](docs/PROTOCOLE.md) (les trames) et [docs/PIEGES.md](docs/PIEGES.md) (les erreurs de la première version, toujours valables côté radio).
+Pour la théorie de la méthode : [docs/PROTOCOLE.md](docs/PROTOCOLE.md) (les trames) et [docs/PIEGES.md](docs/PIEGES.md) (les pièges rencontrés : radio, protocole, écran, réseau).
 
 ## Contenu du dépôt
 
@@ -106,7 +108,7 @@ Un poêle est un appareil de chauffage. Faites chaque premier essai **en étant 
 
 C'est mon projet, sur mon poêle et mon matériel : j'ai choisi les fonctions et l'architecture, fait les captures radio, les essais sur le poêle et **toutes les validations en réel**.
 
-Pour aller plus vite, je me suis fait aider par **Claude Code** (l'assistant d'IA d'Anthropic), à qui j'ai **délégué certaines tâches** : écriture et mise au point de morceaux de code, scripts d'analyse des trames, rédaction et mise en page de la documentation, captures d'écran. J'ai dirigé le travail, relu et testé chaque étape ; rien n'a été mis en service sur le poêle sans que je l'essaie moi-même.
+Pour gagner du temps sur certaines tâches, je me suis fait aider par Claude Code (l'assistant d'IA d'Anthropic).
 
 La première version (ESP32 classique + Raspberry Pi) reste disponible dans le dépôt [mcz-musa-esp32-telecommande](https://github.com/jpparein/mcz-musa-esp32-telecommande).
 
@@ -115,4 +117,4 @@ La première version (ESP32 classique + Raspberry Pi) reste disponible dans le d
 - Code (`firmware/`, `analyse/`, `outils/`) : **MIT**, voir [LICENSE](LICENSE).
 - Documentation et photos (`docs/`, ce README) : **CC BY 4.0**, voir [LICENSE-DOCS.md](LICENSE-DOCS.md).
 
-Merci de citer l'auteur : **Jean-Philippe PAREIN** (GitHub : jpparein), avec un lien vers ce dépôt.
+Merci de me citer : **Jean-Philippe PAREIN** (GitHub : jpparein), avec un lien vers ce dépôt.

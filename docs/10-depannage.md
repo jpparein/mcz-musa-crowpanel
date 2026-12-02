@@ -1,6 +1,6 @@
 # 10. Dépannage
 
-Les problèmes les plus fréquents, classés par moment. Pour les pièges de la radio et du protocole découverts avec la première version, voir aussi [PIEGES.md](PIEGES.md).
+Les problèmes les plus fréquents, classés par moment. Pour les pièges rencontrés (radio, protocole, écran), voir aussi [PIEGES.md](PIEGES.md).
 
 ## À l'installation
 
@@ -32,7 +32,7 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges de la 
 |---|---|---|
 | `AUTOTEST generateur : 0/12` (ou moins de 12) | vecteurs d'autotest d'une autre télécommande, ou tables modifiées | régénérer `mcz_tables.h` et `mcz_autotest.h` avec `gen_tables.py` (chapitre 5) |
 | `EMISSION : BLOQUEE` alors que vous voulez émettre | `EMISSION_AUTORISEE false` | le passer à `true` dans `secrets.h` (chapitre 7) |
-| la carte redémarre en boucle | alimentation insuffisante, ou programme bloqué (chien de garde) | alimentation 5 V 1 A ou plus ; regarder le port série ; le journal indique la cause (Réglages, Avancé) |
+| la carte redémarre en boucle | alimentation insuffisante, ou programme bloqué (chien de garde) | alimentation 5 V, 2 A conseillé ; regarder le port série ; le journal indique la cause (Réglages, Avancé) |
 | le Wi-Fi « MCZ-Poele » n'apparaît pas | la carte est déjà connectée à votre box | normal : il ne revient que si le réseau enregistré est absent ou si vous le demandez (Réglages, Wi-Fi) |
 | connexion Wi-Fi impossible | mot de passe faux, ou box en 5 GHz seulement | l'ESP32 n'utilise que le 2,4 GHz |
 
@@ -43,7 +43,7 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges de la 
 | le poêle **ne réagit pas** (alors que le journal dit « Radio : envoyé ») | CC1101 non calibré (corrigé dans ce dépôt : `MCSM0 = 0x14`), ou adresse fausse | vérifier que le firmware est à jour ; chaque trame envoyée ajoute « Radio : envoyé (… impulsions) » au journal ; « ÉCHEC d'envoi » signale un problème du périphérique RMT |
 | le poêle **rate certains ordres** (pas de bip une fois sur deux) | impulsions radio minutées par le processeur, retardées par l'écran (anciennes versions) | firmware à jour : les impulsions sont produites par le périphérique RMT, à la microseconde près |
 | le poêle **ne réagit pas** | mauvaise adresse, trop loin, télécommande d'origine en conflit | vérifier l'adresse (chapitre 5), rapprocher la carte, éteindre la télécommande d'origine |
-| le poêle réagit **sans bip** | drapeau d'action de l'utilisateur à 0 | les ordres venant de l'écran doivent bipper ; sinon vérifier `mcz_emission.h` (PROTOCOLE.md, bit `x9`) |
+| le poêle réagit **sans bip** | drapeau d'action de l'utilisateur à 0 | les ordres venant de l'écran doivent biper ; sinon vérifier `mcz_emission.h` (PROTOCOLE.md, bit `x9`) |
 | le poêle fait autre chose que demandé | tables de contrôle d'une autre télécommande | régénérer vos tables (chapitre 5, §4) |
 | ça marche de près et plus de loin | puissance ou antenne | dégager l'antenne ; rapprocher la carte du poêle |
 | les ventilateurs ne se coupent pas en NO AIR | la trame des 5 minutes n'est pas partie | regarder le port série (`RADIO : NO AIR …`) ; vérifier `EMISSION_AUTORISEE` |
@@ -55,7 +55,7 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges de la 
 |---|---|---|
 | l'écran affiche `--.-` | sonde non branchée, mal branchée, ou figée | vérifier IO20, IO19 (le `+`), GND (chapitre 2, §3) ; le journal dit si la carte a coupé et rallumé la sonde (« Sonde muette … courant coupé 3 s ») ; si elle reste muette, la changer |
 | le thermostat reste inactif | pas de mesure valide | idem ; le mode MAN fonctionne sans sonde |
-| température trop haute | sonde trop près de l'écran ou du poêle | l'éloigner (20 à 30 cm de la carte au moins) |
+| température trop haute | sonde trop près de l'écran ou du poêle | l'éloigner (20 à 30 cm de la carte au moins), ou régler la **correction de la sonde** (Réglages) en comparant avec un autre thermomètre |
 
 ## Application web
 
@@ -64,6 +64,7 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges de la 
 | « site inaccessible » | adresse mal tapée (tiret au lieu d'un point), autre réseau | retaper l'adresse ; même Wi-Fi que la carte |
 | l'application montre une ancienne version | cache du navigateur | recharger sans cache, ou ajouter `?v=2` à l'adresse |
 | téléphone très ancien : page cassée | le navigateur ne connaît pas des fonctions récentes | mettre à jour le navigateur ou utiliser un autre appareil |
+| iPhone : refusé depuis l'extérieur (erreur 401) avec l'application de l'écran d'accueil | iOS n'affiche pas la fenêtre de mot de passe du reverse proxy dans une application installée | dehors, ouvrir la page depuis un **favori Safari** (chapitre 8, §2) |
 
 ## Première utilisation de `capture_trames`
 

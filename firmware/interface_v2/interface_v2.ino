@@ -34,7 +34,7 @@ struct CSerie { float p[CPT], e[CPT], c[CPT]; uint16_t np[CPT], ne[CPT], nc[CPT]
 #ifndef EMISSION_AUTORISEE
 #define EMISSION_AUTORISEE false
 #endif
-#include "page_web.h"   // pages du telephone, compressees (genere par v2-crowpanel/outils/web_vers_h.py)
+#include "page_web.h"   // pages du telephone, compressees (genere par outils/web_vers_h.py)
 #include <lvgl.h>
 #include "ecran_lovyan.h"
 #include "icones.h"

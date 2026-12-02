@@ -1,6 +1,6 @@
 # Pièges rencontrés et leçons
 
-> Ces pièges viennent de la première version (ESP32 classique + Raspberry Pi). Les parties **Radio** et **Protocole** valent toujours pour la CrowPanel ; les parties Réseau/serveur et Interface concernent l'ancien montage.
+> Les parties **Radio**, **Protocole**, **Réseau et serveur** et **Interface** viennent de la première version (ESP32 classique + Raspberry Pi) : Radio et Protocole valent toujours pour la CrowPanel, les deux autres concernent l'ancien montage. La partie **Écran de la CrowPanel** concerne cette version.
 
 ## Radio
 
@@ -29,7 +29,7 @@
 - **Un seul client à la fois** avec le serveur `WebServer` d'Arduino : le remplacer par `esp_http_server`.
 - **La base SQLite** ne doit pas être dans le dossier web (sinon elle est téléchargeable).
 - **Le 3V3 de l'ESP32** est déjà pris par le CC1101 : alimenter le DHT22 par une broche GPIO.
-- **Le DHT22 peut se figer** (4 h une fois) : prévoir la coupure/remise de son alimentation.
+- **Le DHT22 peut se figer** (4 h une fois) : prévoir la coupure et la remise de son alimentation. C'est ce que fait la CrowPanel, avec la sonde alimentée par IO19.
 - **Port série occupé** pendant un téléversement : un programme de journalisation oublié tenait le port.
 - **Cache du navigateur** : ajouter `?v=2` à l'adresse pour forcer le rechargement pendant les essais.
 
@@ -53,3 +53,4 @@ Cette carte est bon marché, mais son écran demande du soin pour être parfaite
 - **Anciens navigateurs** (Chrome 64) : `AbortController`, `cqw`, `min()`, `clamp()` et `gap` flex absents ; voir l'ancien mode secours de la première version.
 - **Certificat HTTPS** : un vieux téléphone peut refuser un certificat récent (`ERR_CERT_AUTHORITY_INVALID`) : utiliser le HTTP local.
 - **Une adresse tapée avec un tiret au lieu d'un point** donne « site inaccessible » : vérifier avant d'accuser le réseau.
+- **iPhone et mot de passe du reverse proxy** : une application ajoutée à l'écran d'accueil d'un iPhone n'affiche pas la fenêtre de mot de passe du serveur ; depuis l'extérieur, elle est refusée. Dans Safari (ou un favori Safari), le mot de passe est demandé normalement.

@@ -13,7 +13,8 @@
 | `ecran_lovyan.h` | ancien pilote d'écran, gardé en secours (`PILOTE_ESP_LCD 0`) ; par défaut le programme utilise le pilote d'Espressif, réglé contre le scintillement et le décalage de l'image (voir [PIEGES.md](PIEGES.md#écran-de-la-crowpanel)) |
 | `f_*.c`, `icones.h` | polices avec accents et icônes de l'écran |
 | `web/telecommande.html` | l'application web (une seule page) |
-| `page_web.h` | cette page **compressée**, générée par `outils/web_vers_h.py` |
+| `web/manifest.webmanifest`, `web/sw.js`, `web/icons/` | ce qui permet d'installer l'application sur le téléphone (icône de la flamme, plein écran) |
+| `page_web.h` | ces fichiers web **compressés**, générés par `outils/web_vers_h.py` |
 | `partitions.csv` | découpage de la flash (2 cases de 3 Mo pour les mises à jour par Wi-Fi) |
 | `secrets.example.h` | modèle de réglages privés |
 
@@ -42,9 +43,9 @@ Vérifiez aussi trois choses dans le code (elles sont propres à mon installatio
 
 ## 3. Compiler
 
-Voir le [chapitre 3](03-outils-et-compilation.md), §5. Vous devez obtenir environ **1,6 Mo (9 %)**.
+Voir le [chapitre 3](03-outils-et-compilation.md), §5. Vous devez obtenir environ **1,7 Mo (10 %)**.
 
-Si la page web a été modifiée, générez d'abord `page_web.h` :
+Si la page web a été modifiée, générez d'abord `page_web.h` (depuis la racine du dépôt) :
 
 ```powershell
 python outils\web_vers_h.py
@@ -77,7 +78,7 @@ AUTOTEST generateur : 12/12 ; EMISSION : BLOQUEE
 
 Si l'autotest n'est pas `12/12`, **ne passez pas à la suite** : revenez au chapitre 5 (tables et autotest).
 
-Sur l'écran, l'interface tactile s'affiche (poêle, programmes, extérieur, réglages).
+Sur l'écran, l'interface tactile s'affiche (accueil, poêle, programmes, extérieur, réglages).
 
 ## 6. Connecter la carte au Wi-Fi
 
@@ -99,7 +100,7 @@ Sur un téléphone ou un PC du même réseau : tapez `http://ADRESSE-IP-DE-LA-CA
 |---|---|---|
 | <img src="photos-web/poele-telephone-clair.png" width="230" alt="Onglet Poêle"> | <img src="photos-web/programmes-telephone-clair.png" width="230" alt="Onglet Programmes"> | <img src="photos-web/reglages-telephone-clair.png" width="230" alt="Onglet Réglages"> |
 
-(Pas de HTTPS : le site reste sur le réseau de la maison. Pour l'utiliser de l'extérieur, passez par un VPN plutôt que d'ouvrir la carte sur internet.)
+(La carte parle en HTTP simple, pour le réseau de la maison. Pour l'utiliser de l'extérieur, n'ouvrez jamais la carte directement sur internet : passez par un VPN, ou par un reverse proxy avec HTTPS et mot de passe comme je le fais ([chapitre 8, §2](08-utilisation.md#2-lapplication-web)).)
 
 ## 8. Les mises à jour par Wi-Fi (OTA)
 

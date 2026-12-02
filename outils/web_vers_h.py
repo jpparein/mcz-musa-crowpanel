@@ -12,7 +12,7 @@ pages = [('PAGE_TELECOMMANDE', 'telecommande.html', True),
          ('ICONE_512', 'icons/icon-512.png', False),
          ('ICONE_APPLE', 'icons/apple-touch-icon.png', False)]
 
-lignes = ['// Genere par v2-crowpanel/outils/web_vers_h.py a partir de interface_v2/web/ : ne pas modifier a la main.',
+lignes = ['// Genere par outils/web_vers_h.py a partir de firmware/interface_v2/web/ : ne pas modifier a la main.',
           '#pragma once', '#include <stdint.h>', '']
 for nom, fichier, comp in pages:
     brut = (dossier / 'web' / fichier).read_bytes()

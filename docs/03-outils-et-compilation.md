@@ -21,7 +21,7 @@ $env:ARDUINO_DIRECTORIES_DOWNLOADS = "C:\ard\dl"
 $env:ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS = "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
 ```
 
-(à retaper à chaque nouvelle fenêtre PowerShell, ou à mettre dans votre profil.) Pas de lecteur réseau : ne donnez jamais à l'outil un lecteur qui pointe vers un NAS.
+(à retaper à chaque nouvelle fenêtre PowerShell, ou à mettre dans votre profil.) Évitez aussi les dossiers sur un lecteur réseau : la compilation y est lente et peut échouer.
 
 ## 3. Le noyau ESP32 et les bibliothèques
 
@@ -39,7 +39,7 @@ Copy-Item firmware\lv_conf.h "$HOME\Documents\Arduino\libraries\lv_conf.h"
 
 ## 4. Le réglage qui supprime le scintillement (important)
 
-Avec les réglages standard d'Arduino, l'écran de la CrowPanel **scintille**. La cause : la mémoire PSRAM est cadencée à **80 MHz**, trop lent pour l'écran. Elecrow publie des bibliothèques précompilées à **120 MHz**. Il faut les copier par-dessus celles du noyau :
+Avec les réglages standard d'Arduino, l'écran de la CrowPanel **scintille**. La cause : la mémoire PSRAM est cadencée à **80 MHz**, trop lente pour l'écran. Elecrow publie des bibliothèques précompilées à **120 MHz**. Il faut les copier par-dessus celles du noyau :
 
 1. Téléchargez le dépôt Elecrow (bouton *Code → Download ZIP*) :
    <https://github.com/Elecrow-RD/CrowPanel-Advance-7-HMI-ESP32-S3-AI-Powered-IPS-Touch-Screen-800x480>
@@ -69,10 +69,10 @@ arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,Partitio
   --build-path C:\ard\build .
 ```
 
-Les deux `-D...` sont les options que j'utilise pour le Wi-Fi/IPv6 du noyau 3.0.7 ; gardez-les telles quelles. Résultat attendu (environ 1,6 Mo, soit 9 % de la flash) :
+Les deux `-D...` sont les options que j'utilise pour le Wi-Fi/IPv6 du noyau 3.0.7 ; gardez-les telles quelles. Résultat attendu (environ 1,7 Mo, soit 10 % de la flash) :
 
 ```
-Le croquis utilise 1618241 octets (9%) de l'espace de stockage de programmes.
+Le croquis utilise 1731441 octets (10%) de l'espace de stockage de programmes.
 ```
 
 La première compilation dure plusieurs minutes (LVGL est gros) ; les suivantes sont beaucoup plus rapides si vous gardez le même `--build-path`.

@@ -205,7 +205,7 @@ Source : notice MCZ Suite / Club / Musa 2.0, partie « Fonctionnement et nettoya
 
 ## 8. Ce qui reste incertain
 
-- Mode **TIMER** (programmes de la télécommande) : non décodé, non utilisé (la programmation est faite par le serveur ou l'ESP32).
+- Mode **TIMER** (programmes de la télécommande) : non décodé, non utilisé (la programmation est faite par la carte).
 - Niveaux AUTO des ventilateurs 1 et 3 : couverts par les tables, peu éprouvés à l'émission.
 - Le bit `x10` et le sens exact de certains décalages (`⊕ 2`, `⊕ 5`).
 - Le dernier bit du bloc 7 est souvent coupé dans les captures ; le firmware le force à 0 quand il manque (la parité du bloc le confirme).

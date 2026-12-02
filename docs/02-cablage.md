@@ -62,7 +62,8 @@ Résultat une fois tout branché (CC1101 sur J9/J11 ; la sonde DHT22, décrite a
 
 - **Fixez les fils** (ruban, colle chaude, soudure). Un fil qui bouge ou une mauvaise broche donne un bruit radio constant et des captures illisibles.
 - **L'antenne** : laissez-la dégagée, loin d'une grande surface métallique. La carte et le poêle sont à portée raisonnable (chez moi, ça passe à 7 m à travers des murs) mais l'écoute de la télécommande se fait mieux à moins de 2 m.
-- **Fixation murale** : les blocs de fils Dupont dépassent du bord de la carte (photo ci-dessous). Avec un support de tablette à pince, la carte tient bien et les fils restent sur le côté ; entourez les connecteurs de ruban isolant (type chatterton) pour qu'un tirage ne les débranche pas.
+- Après tout rebranchement du CC1101, **redémarrez la carte**.
+- **Fixation murale** : les blocs de fils Dupont dépassent du bord de la carte (photo ci-dessous). Avec un support de tablette à pinces, la carte tient bien et les fils restent sur le côté ; entourez les connecteurs de ruban isolant (type chatterton) pour qu'un tirage ne les débranche pas.
 
 <img src="photos-carte/24-profil-fils-dupont.jpg" width="240" alt="Les fils Dupont dépassent du bord de la carte">
 
@@ -75,8 +76,6 @@ Mon montage final : la carte est tenue par un support mural de tablette à pince
 *Figure 2.7 : le montage final au mur.*
 
 > **La sonde sous la carte** : c'est pratique, mais l'écran et la puce chauffent un peu (la puce est vers 33 °C). Si la température affichée vous semble trop haute d'un ou deux degrés, rallongez les fils de la sonde et éloignez-la d'au moins 10 cm de la carte, plutôt sur le côté ou plus bas.
-
-- Après tout rebranchement du CC1101, **redémarrez la carte**.
 
 ## 3. La sonde DHT22
 
@@ -102,6 +101,6 @@ Placez la sonde à **20-30 cm de la carte** (l'écran chauffe un peu) et à l'ab
 
 ## 4. Vérification
 
-Rien à vérifier maintenant : on contrôle le câblage au chapitre 3 avec `test_minimal`, puis le CC1101 répond (`version 0x14`) au chapitre 4.
+Rien à vérifier tout de suite : le CC1101 est contrôlé au chapitre 4 (il doit répondre `version 0x14`), la sonde au chapitre 6 (la température s'affiche sur l'écran).
 
 Suite : [3. Outils et compilation](03-outils-et-compilation.md)

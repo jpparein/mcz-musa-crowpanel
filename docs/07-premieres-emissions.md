@@ -44,7 +44,7 @@ Pour chaque ligne : faites l'action sur l'**écran de la carte** (ou sur la page
 | 5 | Mode **AUTO** puis **ECO** | bip à la sélection | |
 | 6 | **NO AIR** (la lune) | flamme à 1 et, **5 minutes plus tard**, ventilateurs coupés | |
 
-Le bip du poêle est votre **accusé de réception** : à chaque ordre venant de l'écran ou du téléphone, le poêle doit bipper. Pas de bip = trame non reconnue.
+Le bip du poêle est votre **accusé de réception** : à chaque ordre venant de l'écran ou du téléphone, le poêle doit biper. Pas de bip = trame non reconnue.
 
 > Une trame est envoyée **au plus toutes les 3 secondes** ; plusieurs touches rapprochées sont regroupées.
 

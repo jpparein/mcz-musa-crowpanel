@@ -118,7 +118,7 @@ Recopiez ce tableau dans un fichier et remplissez-le au fur et à mesure (la lig
 2. **Chaque ventilateur** de 0 à 5 puis AUTO (V1, V2, V3 séparément).
 3. **Les modes** : MAN, AUTO, ECO, et l'**arrêt** du poêle (puis la marche).
 4. **NO AIR** (la lune) : activation, puis les 5 minutes plus tard (une trame silencieuse coupe les ventilateurs), puis la sortie.
-5. Une trame d'**envoi automatique du thermostat** en mode AUTO (attendre qu'elle monte ou descend d'un cran : drapeau d'action à 0).
+5. Une trame d'**envoi automatique du thermostat** en mode AUTO (attendre qu'elle monte ou descende d'un cran : drapeau d'action à 0).
 
 Entre deux captures, laissez passer les 7 secondes de la télécommande. Gardez le `journal.txt` : il est précieux, et c'est lui qu'on utilise au chapitre suivant.
 

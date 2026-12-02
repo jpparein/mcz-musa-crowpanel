@@ -8,7 +8,7 @@ Vous avez un `analyse/journal.txt` avec une trentaine de captures. Ce chapitre f
 
 ```powershell
 cd analyse
-python -I dec.py
+python dec.py
 ```
 
 Une ligne par capture : numéro, heure, et les 7 blocs de 12 bits bruts.
@@ -49,7 +49,7 @@ Résultat attendu (exemple sur mes captures) :
 ```
 trames distinctes 46
 rang 15 incoherences 0
-paires: 2070 justes 0 fausses 0 hors espace
+paires : 2070 justes, 0 fausses, 0 hors espace
 ```
 
 | Lecture | Signification |

@@ -71,4 +71,4 @@ if __name__=='__main__':
         if dy is None: none+=1; continue
         if [u^v for u,v in zip(ya,dy)]==yb: good+=1
         else: bad+=1
-    print('paires:',good,'justes',bad,'fausses',none,'hors espace')
+    print('paires :',good,'justes,',bad,'fausses,',none,'hors espace')

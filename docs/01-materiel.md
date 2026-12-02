@@ -8,14 +8,14 @@
 | 1 | **Module CC1101 433 MHz avec antenne** (type E07-M1101D ou équivalent) | la radio. Vérifier que c'est bien un module **433 MHz** avec antenne. Alimentation **3,3 V uniquement**. |
 | 7 | fils Dupont femelle-femelle (ou soudés) | des fils qui bougent font du bruit radio : à fixer (ruban, colle chaude, soudure) |
 | 1 | sonde **DHT22** (module 3 broches) | pour le thermostat (modes AUTO/ECO). À 20-30 cm de la carte, loin de sa chaleur. |
-| 1 | alimentation **USB 5 V** (1 A ou plus) | la carte s'alimente par son port USB-5V-IN |
+| 1 | alimentation **USB 5 V, 2 A** conseillé (1 A minimum) | la carte s'alimente par son port USB-5V-IN |
 | 1 | câble USB de données | pour le premier envoi du programme |
 | — | **la télécommande d'origine (MAX LCD)** | indispensable pour capturer l'adresse et vérifier les trames |
-| 1 | support mural de tablette **à pinces** (facultatif) | le mien : « Support mural iPad 360° en aluminium, tablettes 4,7-13" » de la marque **Lucrave** (Amazon, version **support mural court**, environ 20 euros). Base en aluminium vissée au mur, rotule 360°, pinces réglables de 11,9 à 24,5 cm : la carte est tenue par ses deux petits côtés. Voir chapitre 2, fixation murale. |
+| 1 | support mural de tablette **à pinces** (facultatif) | le mien : « Support mural iPad 360° en aluminium, tablettes 4,7-13" » de la marque **Lucrave** (Amazon, version **support mural court**, environ 20 euros). Base en aluminium vissée au mur, rotule 360°, pinces réglables (tablettes de 4,7 à 13 pouces) : la carte est tenue par ses deux petits côtés. Voir chapitre 2, fixation murale. |
 
-Coût indicatif : la carte CrowPanel (environ 50 à 60 euros), le CC1101 (quelques euros), le DHT22 (quelques euros).
+Coût indicatif : la carte CrowPanel (environ 50 à 60 euros), le CC1101 (quelques euros), le DHT22 (quelques euros), le support (environ 20 euros, facultatif). Le détail est au [chapitre 12](12-resultat-final.md#ce-que-ça-coûte).
 
-| Le support mural (base en aluminium, rotule 360°) | Ses dimensions (pinces de 11,9 à 24,5 cm) |
+| Le support mural (base en aluminium, rotule 360°) | Ses dimensions |
 |---|---|
 | <img src="photos/materiel/support-lucrave-base.jpg" width="300" alt="Support mural Lucrave, base en aluminium"> | <img src="photos/materiel/support-lucrave-dimensions.jpg" width="300" alt="Dimensions du support Lucrave"> |
 

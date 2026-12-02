@@ -1,4 +1,4 @@
-// Genere par v2-crowpanel/outils/web_vers_h.py a partir de interface_v2/web/ : ne pas modifier a la main.
+// Genere par outils/web_vers_h.py a partir de firmware/interface_v2/web/ : ne pas modifier a la main.
 #pragma once
 #include <stdint.h>
 

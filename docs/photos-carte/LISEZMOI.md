@@ -10,7 +10,7 @@ Mes photos, dos de la carte, pour guider le cablage.
 | 04-interrupteur-S1S0-UART0-IN-USB.jpg | Interrupteur "Function Select" S1 S0, UART0-IN, port USB-5V-IN |
 | 05-haut-gauche-micro-TF-SPK-pile-BAT.jpg | Boutons RESET/BOOT, micro, fente TF, haut-parleur, pile CR1220, batterie |
 
-## Branchement retenu (verifie au multimetre le 27/11 : trou 5 gauche = 3,3 V, trou 7 gauche = 5 V)
+## Branchement retenu (vérifié au multimètre : trou 5 gauche = 3,3 V, trou 7 gauche = 5 V)
 
 Rangee GAUCHE (J9), de haut en bas : 1 IO20, 2 IO5, 3 IO4, 4 IO6, 5 3V3, 6 GND, 7 5V.
 Rangee DROITE (J11), de haut en bas : 1 IO19, 2 IO16, 3 IO15, 4 NC, 5 IO2, 6 IO8, 7 NC.
@@ -27,7 +27,7 @@ Rangee DROITE (J11), de haut en bas : 1 IO19, 2 IO16, 3 IO15, 4 NC, 5 IO2, 6 IO8
 
 Ne jamais brancher le CC1101 sur le trou 5V (gauche 7).
 
-DHT22 : prise UART1-OUT (ordre ecrit : IO19-RX1, IO20-TX1, 3V3, GND) : data sur IO20-TX1, + sur 3V3, - sur GND.
+DHT22 : prise UART1-OUT (ordre ecrit : IO19-RX1, IO20-TX1, 3V3, GND) : données sur IO20-TX1, + sur IO19-RX1 (pour que la carte puisse couper la sonde si elle se fige), - sur GND.
 
 Interrupteur S1 S0 : doit etre sur `0 1` (WM, module sans fil).
 

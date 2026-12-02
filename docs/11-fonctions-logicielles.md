@@ -8,8 +8,8 @@ Ce chapitre est la **visite guidée du firmware** (`firmware/interface_v2/`). Il
 |---|---|
 | `interface_v2.ino` | tout le programme (écran, radio, thermostat, programmes, réseau, serveur web) |
 | `mcz_decode.h`, `mcz_tables.h`, `mcz_emission.h`, `mcz_autotest.h` | le **protocole du poêle** : construire une trame, tables de contrôle, vérification au démarrage |
-| `page_web.h` | la page web **compressée** (générée par `outils/web_vers_h.py` à partir de `web/telecommande.html`) |
-| `ecran_lovyan.h` | configuration de l'écran (nom historique : le pilote d'affichage actuel est celui d'Espressif) |
+| `page_web.h` | la page web et les fichiers de l'application installable, **compressés** (générés par `outils/web_vers_h.py` à partir du dossier `web/`) |
+| `ecran_lovyan.h` | ancien pilote d'écran (LovyanGFX), gardé en secours avec `PILOTE_ESP_LCD 0` ; par défaut, l'écran est piloté par le pilote d'Espressif |
 | `f_*.c`, `icones.h` | polices et icônes de l'interface (générées, ne pas modifier à la main) |
 | `secrets.h` | vos choix personnels : mot de passe OTA, émission autorisée ou non, adresse météo |
 | `partitions.csv` | découpage de la mémoire flash (2 partitions de programme pour l'OTA + le système de fichiers) |
@@ -23,7 +23,7 @@ Les ordres venant du web ne touchent pas directement le poêle : ils sont **dép
 
 ## 2. L'écran et l'interface
 
-- **LVGL 8.3** dessine l'interface ; l'écran 800×480 est piloté par le pilote **`esp_lcd`** d'Espressif avec un **tampon intermédiaire** en mémoire : c'est ce qui supprime le scintillement (chapitre 3, §4).
+- **LVGL 8.3** dessine l'interface ; l'écran 800×480 est piloté par le pilote **`esp_lcd`** d'Espressif, avec un **tampon intermédiaire de 20 lignes** en mémoire interne, une copie de l'image par tranches et une reprise au début de chaque image. Avec les bibliothèques à 120 MHz (chapitre 3, §4), c'est ce qui rend l'image stable, sans scintillement ni décalage ([PIEGES.md](PIEGES.md#écran-de-la-crowpanel)).
 - Cinq pages : **Accueil** (tableau de bord), **Poêle** (la télécommande), **Programmes**, **Extérieur**, **Réglages**. Sous-pages : SLEEP, Veille, Écran éteint, Wi-Fi, Avancé, Diagnostic, Historique, Courbe, Aide.
 - Les **valeurs affichées** sont rafraîchies par une seule fonction (`rafraichir`) qui relit l'état courant : un bouton ne dessine rien lui-même, il change l'état puis demande un rafraîchissement.
 - En mode **AUTO**, les curseurs de ventilateur sont **grisés et sans bouton** (la carte ne les règle pas : ils suivent la flamme).
@@ -35,15 +35,15 @@ Les ordres venant du web ne touchent pas directement le poêle : ils sont **dép
 | Étape | Où | Ce qui se passe |
 |---|---|---|
 | Vérification | démarrage | le CC1101 répond-il (`version 0x14`) ? l'**autotest** calcule 12 trames connues : 12/12 ou l'émission reste bloquée |
-| Construction | `mcz_decode.h` | une trame = 7 champs (marche, mode, flamme, ventilos, consigne…) + une **somme de contrôle** tirée des tables `mcz_tables.h` |
-| Émission | `mcz_emission.h` | modulation OOK à 434,5 MHz ; **chaque trame envoyée ajoute une ligne au journal** avec le retard maximal mesuré (au-delà de 100 µs, l'émission est mal cadencée) |
+| Construction | `mcz_emission.h`, `mcz_tables.h` | une trame = 7 blocs de 12 bits : l'**adresse** de la télécommande (`mcz_decode.h`), l'**état** (marche, mode, flamme, ventilateurs) et le **contrôle**, calculé avec les tables |
+| Émission | `radio_emettre` | modulation OOK à 434,5 MHz ; les impulsions sont produites par le **périphérique RMT** de l'ESP32-S3, à la microseconde près, sans dépendre du processeur (occupé aussi par l'écran) ; **chaque trame envoyée ajoute une ligne au journal** |
 | Calibration | initialisation radio | `MCSM0 = 0x14` : sans calibration automatique le poêle ne réagit pas (leçon de la première version) |
 
 Sécurités :
 
 - **`EMISSION_AUTORISEE`** (dans `secrets.h`) : à `false`, la carte **n'émet rien**, elle simule. C'est le réglage par défaut.
 - **Aucun ordre automatique au redémarrage** : la carte ne rallume jamais le poêle parce qu'elle vient de redémarrer.
-- Les trames « de maintien » (thermostat, NO AIR) sont envoyées **sans bip** (drapeau d'action à 0) ; seuls les ordres venant d'une personne font bipper le poêle.
+- Les trames « de maintien » (thermostat, NO AIR) sont envoyées **sans bip** (drapeau d'action à 0) ; seuls les ordres venant d'une personne font biper le poêle.
 
 ## 4. Le thermostat (modes AUTO et ECO)
 
@@ -57,7 +57,7 @@ Fonction `radio_thermo`, qui reproduit **la règle mesurée sur la vraie téléc
 
 ## 5. La sonde de température et d'humidité (DHT22)
 
-- Une tâche dédiée (`tache_dht`) lit la sonde toutes les **5 secondes** sur **IO20** (une seule ligne de données, protocole propre au DHT22).
+- Une tâche dédiée (`tache_dht`) lit la sonde toutes les **5 secondes** sur **IO20** (une seule ligne de données, protocole propre au DHT22). La sonde est alimentée par **IO19** : après 2 minutes sans réponse, la carte lui coupe le courant 3 secondes pour la débloquer, et le note au journal.
 - Les valeurs **aberrantes** sont rejetées (température hors de −10 à 45 °C, humidité hors de 0 à 100 %, saut de plus de 3 °C d'une lecture à l'autre) ; la valeur utilisée est la **médiane des 5 dernières mesures**, ce qui élimine les parasites isolés.
 - Si la sonde ne répond plus, l'écran affiche `--.-` et le thermostat s'arrête (voir §4).
 - La **correction de la sonde** (Réglages) ajoute un décalage fixe à la température affichée et utilisée par le thermostat.
@@ -65,7 +65,7 @@ Fonction `radio_thermo`, qui reproduit **la règle mesurée sur la vraie téléc
 
 ## 6. Les programmes de la semaine
 
-- Jusqu'à plusieurs programmes ; chacun a : un nom, des **jours** (7 cases L M M J V S D), une **heure de début** et une **heure de fin** (la fin peut passer minuit), un **mode** (MAN, AUTO ou ECO), une **consigne** ou une **flamme**, et les **ventilateurs**.
+- Jusqu'à **8 programmes** ; chacun a : un nom, des **jours** (7 cases L M M J V S D), une **heure de début** et une **heure de fin** (la fin peut passer minuit), un **mode** (MAN, AUTO ou ECO), une **consigne** ou une **flamme**, et les **ventilateurs**.
 - **C'est la carte qui les exécute** (fonction `programmes_executer`, appelée régulièrement ; seules les **transitions** comptent : au démarrage de la carte ou après une modification de la liste, rien n'est déclenché) : à l'heure de début, elle allume avec les bons réglages ; à l'heure de fin, elle éteint. Ni serveur, ni internet, ni téléphone n'est nécessaire.
 - Un programme peut être **décoché** sans être effacé.
 - Les programmes sont enregistrés dans la mémoire de la carte (`/prog.bin`) et font partie de la **sauvegarde** (§10). Le journal note « Programme » comme origine d'un démarrage automatique.
@@ -92,7 +92,7 @@ Fonction `radio_thermo`, qui reproduit **la règle mesurée sur la vraie téléc
 | Réseau enregistré | la carte s'y reconnecte seule ; si le réseau disparaît plus de **5 minutes**, elle **redémarre** pour le retrouver (thermostat et programmes continuent pendant ce temps) |
 | Chien de garde | redémarrage si le programme est bloqué plus de 20 secondes (`esp_task_wdt`) ; la **cause du dernier redémarrage** est notée (Avancé, Diagnostic) |
 | OTA | mise à jour du firmware **par Wi-Fi**, protégée par `OTA_MDP` (chapitre 6, §8) |
-| Météo | 4 appels à votre API (facultatif, chapitre 9) avec délai court : une API muette ne fige rien |
+| Météo | 4 appels à la station météo du jardin ou à votre API (facultatif, chapitre 9) avec délai court : une API muette ne fige rien |
 | Heure | réglée par internet (NTP, fuseau Paris avec heure d'été) ; la pile de l'horloge de la carte la garde entre deux démarrages ; elle sert aux programmes, au journal et à l'écran noir |
 
 ## 10. L'application web et son API
@@ -116,10 +116,11 @@ La page `telecommande.html` (un seul fichier HTML + CSS + JavaScript, sans bibli
 | `/api/sauvegarde` | GET | télécharge un fichier de **sauvegarde** des réglages et programmes |
 | `/api/restaurer` | POST | restaure un fichier de sauvegarde |
 | `/api/redemarrer` | POST | redémarre la carte |
+| `/manifest.webmanifest`, `/sw.js`, `/icon-192.png`, `/icon-512.png`, `/apple-touch-icon.png` | GET | installation de l'application sur l'écran d'accueil du téléphone |
 
-Le serveur (celui d'Espressif, `esp_http_server`) accepte **4 connexions simultanées** : largement assez pour la famille (3 personnes au plus), mais pas pour un site public. **Il n'y a pas de mot de passe sur l'API** : la carte doit rester sur votre réseau local, jamais ouverte sur internet.
+Le serveur (celui d'Espressif, `esp_http_server`) accepte **4 connexions simultanées** : largement assez pour la famille (3 personnes au plus), mais pas pour un site public. **Il n'y a pas de mot de passe sur l'API** : la carte doit rester sur votre réseau local, jamais ouverte directement sur internet (pour l'extérieur : reverse proxy avec mot de passe, chapitre 8, §2).
 
-Dans la page : thème clair, sombre ou automatique, **nom de l'appareil**, journal filtrable, **courbe** en graphique SVG dessiné par la page elle-même, **exporter / importer** les réglages (fichier sur le PC ou le téléphone) et une aide intégrée.
+Dans la page : thème clair, sombre ou automatique, **nom de l'appareil**, journal filtrable, **courbe** en graphique SVG dessiné par la page elle-même, **exporter / importer** les réglages (fichier sur le PC ou le téléphone) une aide intégrée, et l'installation sur l'écran d'accueil du téléphone (icône, plein écran).
 
 ## 11. Ce qui est enregistré, et où
 

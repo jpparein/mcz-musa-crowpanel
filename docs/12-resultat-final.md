@@ -42,7 +42,7 @@ Voici mon installation, une fois tout terminé : la carte au mur de mon salon, l
 
 Environ **une journée de travail** en tout (câblage, outils, capture de la télécommande, firmware), puis **quelques jours d'observation** pour valider le thermostat et les programmes à l'usage. Le détail est au [chapitre 0](00-avant-de-commencer.md#temps-prévu).
 
-Si vous partez de zéro avec une autre carte, prévoyez plus : l'écran de la CrowPanel a demandé de nombreux essais avant d'être parfaitement stable ([PIEGES.md](PIEGES.md#écran-de-la-crowpanel)). Avec le firmware de ce dépôt, ce travail est déjà fait.
+Sans ce firmware, il faudrait compter bien plus : l'écran de la CrowPanel m'a demandé de nombreux essais avant d'être parfaitement stable ([PIEGES.md](PIEGES.md#écran-de-la-crowpanel)). Avec le firmware de ce dépôt, ce travail est déjà fait.
 
 ## Ce que fait l'installation, au quotidien
 

@@ -12,13 +12,13 @@ Le poêle se pilote toujours depuis un **smartphone ou une tablette**, à la mai
 
 ## Et le module Wi-Fi officiel de MCZ ?
 
-MCZ vend un kit Wi-Fi pour ce poêle : le « Kit WiFi MCZ + câblage Musa 2.0 Comfort Air » (réf. 4015011), affiché à **499 € TTC** chez un revendeur en décembre 2026 ([La Centrale du Poêle](https://www.lacentraledupoele.com/produit/18113-kit-wi-fi-mcz-musa-20-c-air)). En face, mon installation coûte **environ 70 à 100 €** (détail au [chapitre 12](docs/12-resultat-final.md#ce-que-ça-coûte)), soit **5 à 7 fois moins**.
+MCZ vend un kit Wi-Fi pour ce poêle : le « Kit WiFi MCZ + câblage Musa 2.0 Comfort Air » (réf. 4015011), affiché à **499 € TTC** chez un revendeur en décembre 2026 ([La Centrale du Poêle](https://www.lacentraledupoele.com/produit/18113-kit-wi-fi-mcz-musa-20-c-air)). En face, cette deuxième version m'a coûté **88,99 €** (la carte 69 € et le support 19,99 €, la radio et la sonde venant de ma première version ; détail au [chapitre 12](docs/12-resultat-final.md#ce-que-ça-coûte)), soit **plus de 5 fois moins**.
 
 Et pour ce prix, j'ai plus :
 
 | | Kit Wi-Fi MCZ | Ce projet |
 |---|---|---|
-| Prix | environ 499 € | environ 70 à 100 € |
+| Prix | 499 € | **88,99 €** (une centaine d'euros en partant de zéro) |
 | Écran tactile mural | non (un module dans le poêle et une application) | **oui, 7"** |
 | Pilotage depuis le téléphone | oui, par l'application du fabricant | oui, par l'application servie par la carte, à la maison et à l'extérieur |
 | Fonctionne sans box ni internet | non annoncé | **oui, depuis l'écran** (la radio va directement au poêle) |

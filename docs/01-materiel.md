@@ -11,9 +11,9 @@
 | 1 | alimentation **USB 5 V, 2 A** conseillé (1 A minimum) | la carte s'alimente par son port USB-5V-IN |
 | 1 | câble USB de données | pour le premier envoi du programme |
 | — | **la télécommande d'origine (MAX LCD)** | indispensable pour capturer l'adresse et vérifier les trames |
-| 1 | support mural de tablette **à pinces** (facultatif) | le mien : « Support mural iPad 360° en aluminium, tablettes 4,7-13" » de la marque **Lucrave** (Amazon, version **support mural court**, environ 20 euros). Base en aluminium vissée au mur, rotule 360°, pinces réglables (tablettes de 4,7 à 13 pouces) : la carte est tenue par ses deux petits côtés. Voir chapitre 2, fixation murale. |
+| 1 | support mural de tablette **à pinces** (facultatif) | le mien : « Support mural iPad 360° en aluminium, tablettes 4,7-13" » de la marque **Lucrave** (Amazon, version **support mural court**, 19,99 €). Base en aluminium vissée au mur, rotule 360°, pinces réglables (tablettes de 4,7 à 13 pouces) : la carte est tenue par ses deux petits côtés. Voir chapitre 2, fixation murale. |
 
-Coût indicatif : la carte CrowPanel (environ 50 à 60 euros), le CC1101 (quelques euros), le DHT22 (quelques euros), le support (environ 20 euros, facultatif). Le détail est au [chapitre 12](12-resultat-final.md#ce-que-ça-coûte).
+Coût : la carte CrowPanel m'a coûté 69 € sur Amazon et le support 19,99 € ; le CC1101, le DHT22 et les fils coûtent quelques euros chacun. Le détail est au [chapitre 12](12-resultat-final.md#ce-que-ça-coûte).
 
 | Le support mural (base en aluminium, rotule 360°) | Ses dimensions |
 |---|---|

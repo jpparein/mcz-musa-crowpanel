@@ -69,7 +69,7 @@ Résultat une fois tout branché (CC1101 sur J9/J11 ; la sonde DHT22, décrite a
 
 *Figure 2.6 : vue de profil : les blocs de fils Dupont dépassent du bord de la carte.*
 
-Mon montage final : la carte est tenue par un support mural de tablette à pinces (Lucrave, « support mural court », environ 20 euros, voir chapitre 1), dont les pinces serrent les deux petits côtés de la carte sans toucher l'écran, l'antenne du CC1101 dépasse en haut, l'alimentation USB part vers une prise murale, et la sonde DHT22 pend sous la carte.
+Mon montage final : la carte est tenue par un support mural de tablette à pinces (Lucrave, « support mural court », 19,99 €, voir chapitre 1), dont les pinces serrent les deux petits côtés de la carte sans toucher l'écran, l'antenne du CC1101 dépasse en haut, l'alimentation USB part vers une prise murale, et la sonde DHT22 pend sous la carte.
 
 <img src="photos-carte/26-montage-final-mur.jpg" width="360" alt="La carte fixée au mur dans son support à pinces">
 

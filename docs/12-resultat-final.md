@@ -28,15 +28,17 @@ Voici mon installation, une fois tout terminé : la carte au mur de mon salon, l
 
 ## Ce que ça coûte
 
-| Élément | Prix indicatif |
+Ce que j'ai payé pour cette deuxième version :
+
+| Élément | Prix payé |
 |---|---|
-| Carte Elecrow CrowPanel Advance 7" (DIS02170A) | 50 à 60 € |
-| Module radio CC1101 433 MHz avec antenne | quelques euros |
-| Sonde DHT22 | quelques euros |
-| Fils Dupont | quelques euros |
-| Support mural Lucrave (facultatif) | environ 20 € |
-| Alimentation USB 5 V | souvent déjà à la maison |
-| **Total** | **environ 70 à 100 €** |
+| Carte Elecrow CrowPanel Advance 7" (DIS02170A), sur Amazon | **69,00 €** |
+| Support mural Lucrave (support mural court), sur Amazon | **19,99 €** |
+| Module radio CC1101 avec antenne, sonde DHT22, fils Dupont | 0 € : repris de la première version |
+| Alimentation USB 5 V 2 A | 0 € : un chargeur que j'avais déjà |
+| **Total** | **88,99 €** |
+
+Si vous partez de zéro, ajoutez le CC1101, la sonde DHT22 et les fils : quelques euros chacun (toute ma première version, ESP32 compris, revenait à 15 à 20 €). Comptez donc **une centaine d'euros** au total.
 
 ## Le temps qu'il faut compter
 

@@ -69,11 +69,15 @@ struct Etat {
 // Sonde de temperature de la piece. Pas encore cablee : aucune mesure, donc rien n'est affiche (jamais de chiffre fictif).
 // Quand elle existera, elle met sonde_ok a true, sonde_temp a la mesure et sonde_quand a millis().
 // Une mesure de plus de 10 min est consideree perdue : l'ecran affiche "--.-" et le thermostat n'envoie plus rien.
+static float sonde_brut = 0;   // mesure de la sonde avant la correction des Reglages
 static bool sonde_ok = false; static float sonde_temp = 0, sonde_hum = 0; static uint32_t sonde_quand = 0;   // sonde_hum : humidite de la piece (meme sonde)
 static bool sonde_valide() { return sonde_ok && millis() - sonde_quand < 600000UL; }
+// evenements de la sonde, poses par la tache de lecture et inscrits au journal par la boucle principale
+// 0 rien, 1 sonde muette puis relancee (g_dht_niv : niveau de la ligne), 2 sonde revenue apres g_dht_n echecs
+static volatile uint8_t g_dht_evt = 0, g_dht_niv = 0; static volatile int g_dht_n = 0;
 
 // ---------- affichage / tactile ----------
-static const int LARGEUR = 800, HAUTEUR = 480, LIGNES_TAMPON = 30;
+static const int LARGEUR = 800, HAUTEUR = 480, LIGNES_TAMPON = 20;   // 30 avant : la place liberee en memoire interne sert au tampon de l'ecran (20 lignes au lieu de 10)
 static lv_disp_draw_buf_t tampon;
 static lv_disp_drv_t pilote;
 static lv_indev_drv_t pilote_tactile;
@@ -106,27 +110,42 @@ static bool tactile_filtre(bool appui);
 // memoire interne : il ne depend plus de la PSRAM a chaque instant, ce qui evite les scintillements.
 // Memes broches et memes reglages de signal que l'ancien pilote (ecran_lovyan.h).
 static esp_lcd_panel_handle_t panneau = nullptr;
+static bool IRAM_ATTR ecran_fin_image(esp_lcd_panel_handle_t p, const esp_lcd_rgb_panel_event_data_t *, void *) {
+  esp_lcd_rgb_panel_restart(p);   // ne fait que lever un drapeau : le pilote repart au debut de l'image suivante
+  return false;
+}
 static bool ecran_init() {
   esp_lcd_rgb_panel_config_t pc; memset(&pc, 0, sizeof pc);
   pc.clk_src = LCD_CLK_SRC_DEFAULT;
-  pc.timings.pclk_hz = 20000000;
+  pc.timings.pclk_hz = 20000000;   // 16 MHz essaye : pire (image decalee en permanence), on garde 20
   pc.timings.h_res = 800; pc.timings.v_res = 480;
   pc.timings.hsync_pulse_width = 4; pc.timings.hsync_back_porch = 8; pc.timings.hsync_front_porch = 8;
   pc.timings.vsync_pulse_width = 4; pc.timings.vsync_back_porch = 8; pc.timings.vsync_front_porch = 8;
   pc.timings.flags.hsync_idle_low = 1; pc.timings.flags.vsync_idle_low = 1; pc.timings.flags.pclk_idle_high = 1; pc.timings.flags.pclk_active_neg = 1;
   pc.data_width = 16; pc.bits_per_pixel = 16; pc.num_fbs = 1;
-  pc.bounce_buffer_size_px = 800 * 10;
+  pc.bounce_buffer_size_px = 800 * 20;   // 10 lignes avant : plus de reserve quand la memoire externe est occupee
   pc.sram_trans_align = 4; pc.psram_trans_align = 64;
   pc.hsync_gpio_num = 40; pc.vsync_gpio_num = 41; pc.de_gpio_num = 42; pc.pclk_gpio_num = 39; pc.disp_gpio_num = -1;
   static const int d[16] = {21, 47, 48, 45, 38, 9, 10, 11, 12, 13, 14, 7, 17, 18, 3, 46};   // B0-B4, G0-G5, R0-R4
   for (int i = 0; i < 16; i++) pc.data_gpio_nums[i] = d[i];
   pc.flags.fb_in_psram = 1;
   if (esp_lcd_new_rgb_panel(&pc, &panneau) != ESP_OK) return false;
+  // Si la memoire externe tarde un instant, l'ecran perd sa place dans l'image et reste decale (menu en haut).
+  // Comme l'option d'Espressif "LCD_RGB_RESTART_IN_VSYNC" : a chaque fin d'image, la lecture repart du debut.
+  // Un decalage ne peut donc plus durer qu'une seule image (1/40 s).
+  { esp_lcd_rgb_panel_event_callbacks_t cb; memset(&cb, 0, sizeof cb); cb.on_vsync = ecran_fin_image;
+    esp_lcd_rgb_panel_register_event_callbacks(panneau, &cb, nullptr); }
   esp_lcd_panel_reset(panneau);
   return esp_lcd_panel_init(panneau) == ESP_OK;
 }
 static void envoyer_ecran(lv_disp_drv_t *drv, const lv_area_t *zone, lv_color_t *px) {
-  esp_lcd_panel_draw_bitmap(panneau, zone->x1, zone->y1, zone->x2 + 1, zone->y2 + 1, px);
+  // par tranches de 4 lignes : une longue copie d'un seul bloc occupe la memoire externe et l'ecran attend ses donnees
+  int w = zone->x2 - zone->x1 + 1;
+  for (int y = zone->y1; y <= zone->y2; y += 4) {
+    int y2 = y + 4 > zone->y2 + 1 ? zone->y2 + 1 : y + 4;
+    esp_lcd_panel_draw_bitmap(panneau, zone->x1, y, zone->x2 + 1, y2, px + (size_t)(y - zone->y1) * w);
+    esp_rom_delay_us(50);
+  }
   lv_disp_flush_ready(drv);
 }
 // tactile GT911 (adresse 0x5D sur le bus I2C de la carte), lu directement
@@ -175,7 +194,7 @@ static const lv_color_t SF = C(0x121212), LN = C(0x262626), MU = C(0x8a8a8a), TR
 static void ordre(const char *t) { Serial.printf("ORDRE %s\n", t); }
 
 // ---------- reglages (luminosite, veille, bip) ----------
-struct Reglages { int lumi = 80; int veille_min = 2; bool nuit_auto = false; int nuit_h1 = 22, nuit_m1 = 0, nuit_h2 = 7, nuit_m2 = 0; int nuit_lumi = 20; bool bip = true; bool noir_nuit = false, noir_jour = false; int reveil_s = 30; };
+struct Reglages { int lumi = 80; int veille_min = 2; bool nuit_auto = false; int nuit_h1 = 22, nuit_m1 = 0, nuit_h2 = 7, nuit_m2 = 0; int nuit_lumi = 20; bool bip = true; bool noir_nuit = false, noir_jour = false; int reveil_s = 30; int corr = 0; };   // corr : correction de la sonde en dixiemes de degre (-50 a +50)
 static Reglages R;
 static int g_pct_actuel = 80, g_page = 0;
 static void appliquer_lumi(int pct) { pct = pct < 0 ? 0 : pct > 100 ? 100 : pct; g_pct_actuel = pct; int b = (100 - pct) * 240 / 100; stc8((uint8_t)b); }
@@ -522,6 +541,20 @@ static esp_err_t web_page(httpd_req_t *r) {
   httpd_resp_set_hdr(r, "Cache-Control", "no-cache");
   return httpd_resp_send(r, (const char *)PAGE_TELECOMMANDE, PAGE_TELECOMMANDE_LEN);
 }
+// fichiers de l'installation sur le telephone (icone, manifeste, service worker)
+struct FichierWeb { const uint8_t *d; unsigned int n; const char *type; bool gz; const char *cache; };
+static const FichierWeb FW_MANIF = {PAGE_MANIFESTE, PAGE_MANIFESTE_LEN, "application/manifest+json", true, "no-cache"};
+static const FichierWeb FW_SW = {PAGE_SW, PAGE_SW_LEN, "application/javascript", true, "no-cache"};
+static const FichierWeb FW_I192 = {ICONE_192, ICONE_192_LEN, "image/png", false, "max-age=604800"};
+static const FichierWeb FW_I512 = {ICONE_512, ICONE_512_LEN, "image/png", false, "max-age=604800"};
+static const FichierWeb FW_IAPL = {ICONE_APPLE, ICONE_APPLE_LEN, "image/png", false, "max-age=604800"};
+static esp_err_t web_fichier(httpd_req_t *r) {
+  const FichierWeb *f = (const FichierWeb *)r->user_ctx;
+  httpd_resp_set_type(r, f->type);
+  if (f->gz) httpd_resp_set_hdr(r, "Content-Encoding", "gzip");
+  httpd_resp_set_hdr(r, "Cache-Control", f->cache);
+  return httpd_resp_send(r, (const char *)f->d, f->n);
+}
 static esp_err_t web_etat(httpd_req_t *r) {
   static const char *NM[3] = {"MAN", "AUTO", "ECO"};
   char j[560], tstr[16] = "null", astr[16] = "null", hstr[16] = "null";
@@ -729,10 +762,15 @@ static void web_demarrer() {
   if (web) return;
   if (!web_q) web_q = xQueueCreate(8, sizeof(WCmd));
   httpd_config_t cf = HTTPD_DEFAULT_CONFIG();
-  cf.server_port = 80; cf.max_uri_handlers = 18; cf.max_open_sockets = 4; cf.lru_purge_enable = true; cf.stack_size = 8192; cf.core_id = 0;
+  cf.server_port = 80; cf.max_uri_handlers = 24; cf.max_open_sockets = 4; cf.lru_purge_enable = true; cf.stack_size = 8192; cf.core_id = 0;
   if (httpd_start(&web, &cf) != ESP_OK) { web = nullptr; Serial.println("WEB echec du demarrage"); return; }
   static const httpd_uri_t u[] = {
     {"/", HTTP_GET, web_page, nullptr},
+    {"/manifest.webmanifest", HTTP_GET, web_fichier, (void *)&FW_MANIF},
+    {"/sw.js", HTTP_GET, web_fichier, (void *)&FW_SW},
+    {"/icon-192.png", HTTP_GET, web_fichier, (void *)&FW_I192},
+    {"/icon-512.png", HTTP_GET, web_fichier, (void *)&FW_I512},
+    {"/apple-touch-icon.png", HTTP_GET, web_fichier, (void *)&FW_IAPL},
     {"/api/etat", HTTP_GET, web_etat, nullptr},
     {"/api/reglages", HTTP_GET, web_reglages, nullptr},
     {"/api/commande", HTTP_POST, web_commande, nullptr},
@@ -1898,6 +1936,9 @@ static void radio_init() {
 // Branchee sur la prise UART1-OUT : donnees sur IO20, alimentation 3V3 et GND de la meme prise.
 // Tache sur le coeur 0 (l'ecran tourne sur le coeur 1) : la lecture coupe les interruptions de ce coeur seulement.
 static const int DHT_PIN = 20;
+// Alimentation de la sonde par IO19 (meme prise UART1-OUT, fil "+" sur IO19-RX1 au lieu de 3V3) : une DHT22 figee
+// ne repart qu'en lui coupant le courant. Sans ce fil, IO19 reste simplement a l'etat haut, sans effet.
+static const int DHT_ALIM = 19;
 static bool dht_niveau(int niveau, uint32_t maxUs) {
   uint32_t t0 = micros();
   while (digitalRead(DHT_PIN) != niveau) { if (micros() - t0 > maxUs) return false; }
@@ -1929,18 +1970,31 @@ static float dht_mediane(const float *v, int n) {
 }
 static void tache_dht(void *) {
   float hist[5], hhist[5]; int n = 0, pos = 0, rejets = 0, echecs = 0; float derniere = NAN;
+  pinMode(DHT_ALIM, OUTPUT); digitalWrite(DHT_ALIM, HIGH);   // alimente la sonde (si son "+" est sur IO19)
   pinMode(DHT_PIN, INPUT_PULLUP);
   vTaskDelay(pdMS_TO_TICKS(3000));
   for (;;) {
     vTaskDelay(pdMS_TO_TICKS(5000));
     float t, h;
-    if (!dht_lire(t, h)) { if (++echecs == 1 || echecs % 12 == 0) Serial.printf("SONDE : lecture impossible (%d)\n", echecs); continue; }
+    if (!dht_lire(t, h)) {
+      if (++echecs == 1 || echecs % 12 == 0) Serial.printf("SONDE : lecture impossible (%d)\n", echecs);
+      if (echecs % 24 == 0) {   // muette depuis 2 minutes : on note l'etat de la ligne, puis on lui coupe le courant 3 s
+        pinMode(DHT_PIN, INPUT_PULLUP); delay(2);
+        g_dht_niv = digitalRead(DHT_PIN) ? 1 : 0; g_dht_n = echecs; g_dht_evt = 1;
+        pinMode(DHT_PIN, OUTPUT); digitalWrite(DHT_PIN, LOW);      // donnees a 0 aussi : la sonde ne s'alimente pas par la ligne
+        digitalWrite(DHT_ALIM, LOW); vTaskDelay(pdMS_TO_TICKS(3000));
+        digitalWrite(DHT_ALIM, HIGH); pinMode(DHT_PIN, INPUT_PULLUP);
+        vTaskDelay(pdMS_TO_TICKS(2000));                           // la DHT22 demande 1 a 2 s apres mise sous tension
+      }
+      continue;
+    }
+    if (echecs >= 24) { g_dht_n = echecs; g_dht_evt = 2; }
     echecs = 0;
     if (t < -10 || t > 45 || h < 0 || h > 100) { rejets++; Serial.printf("SONDE : valeur rejetee %.1f\n", t); continue; }
     if (!isnan(derniere) && fabsf(t - derniere) > 3.0f && rejets < 4) { rejets++; Serial.printf("SONDE : saut rejete %.1f\n", t); continue; }
     rejets = 0; derniere = t;
     hist[pos] = t; hhist[pos] = h; pos = (pos + 1) % 5; if (n < 5) n++;
-    if (n >= 3) { sonde_temp = dht_mediane(hist, n); sonde_hum = dht_mediane(hhist, n); sonde_quand = millis(); sonde_ok = true; }
+    if (n >= 3) { sonde_brut = dht_mediane(hist, n); sonde_temp = sonde_brut + R.corr / 10.0f; sonde_hum = dht_mediane(hhist, n); sonde_quand = millis(); sonde_ok = true; }
     Serial.printf("SONDE : %.1f C, %.1f %%\n", t, h);
   }
 }
@@ -1971,11 +2025,19 @@ static void radio_emettre(const uint16_t *d, int n) {
   const uint8_t pa[8] = {0x00, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}; cc_patable(pa, 8);
   pinMode(R_GDO0, OUTPUT); digitalWrite(R_GDO0, LOW);
   cc_cmd(0x35); delay(3);             // TX, calibration
-  uint32_t debut = micros(), cumul = 0, retard = 0; int niveau = HIGH;
-  for (int i = 0; i < n; i++) { uint32_t t = (uint32_t)(micros() - debut); if (t > cumul && t - cumul > retard) retard = t - cumul; digitalWrite(R_GDO0, niveau); cumul += d[i]; while ((uint32_t)(micros() - debut) < cumul) {} niveau = !niveau; }
-  digitalWrite(R_GDO0, LOW);
+  // Les impulsions sont produites par le peripherique RMT de la puce, a la microseconde pres :
+  // le processeur (occupe aussi par l'ecran) n'intervient plus dans le minutage. 192 symboles de reserve
+  // = plus de 70 ms de marge pour recharger la suite, largement assez.
+  static rmt_data_t sy[460]; int ns = 0;
+  for (int i = 0; i < n && ns < 460; i += 2, ns++) {
+    sy[ns].level0 = 1; sy[ns].duration0 = d[i];
+    sy[ns].level1 = 0; sy[ns].duration1 = i + 1 < n ? d[i + 1] : 0;
+  }
+  bool ok = rmtInit(R_GDO0, RMT_TX_MODE, RMT_MEM_NUM_BLOCKS_4, 1000000);
+  if (ok) { rmtSetEOT(R_GDO0, LOW); ok = rmtWrite(R_GDO0, sy, ns, 3000); rmtDeinit(R_GDO0); }
+  pinMode(R_GDO0, OUTPUT); digitalWrite(R_GDO0, LOW);
   cc_cmd(0x36); pinMode(R_GDO0, INPUT);
-  { const char *q = g_qui; g_qui = "Carte"; journalf(5, "Radio : envoyé, retard max %d µs", (int)retard); g_qui = q; }
+  { const char *q = g_qui; g_qui = "Carte"; journalf(5, ok ? "Radio : envoyé (%d impulsions)" : "Radio : ÉCHEC d'envoi (%d)", n); g_qui = q; }
 }
 
 static int rd_x[18], rd_y[18];       // etat suppose du poele (bits de la derniere trame)
@@ -2472,6 +2534,19 @@ static void cb_lumi(lv_event_t *e) {
   int v = lv_slider_get_value(lv_event_get_target(e));
   appliquer_lumi(v); R.lumi = v; char t[8]; snprintf(t, sizeof t, "%d %%", v); lv_label_set_text(lb_lumi_val, t); marquer_sale();
 }
+static lv_obj_t *lb_corr_val = nullptr;
+static void corr_afficher() {
+  if (!lb_corr_val) return;
+  char t[12]; snprintf(t, sizeof t, "%c%d,%d°", R.corr < 0 ? '-' : '+', abs(R.corr) / 10, abs(R.corr) % 10); lv_label_set_text(lb_corr_val, t);
+}
+// correction de la sonde : par pas de 0,1 degre, gardee en memoire (reglages.bin) et appliquee tout de suite
+static void cb_corr(lv_event_t *e) {
+  int d = (int)(intptr_t)lv_event_get_user_data(e);
+  R.corr += d; if (R.corr > 50) R.corr = 50; if (R.corr < -50) R.corr = -50;
+  if (sonde_ok) sonde_temp = sonde_brut + R.corr / 10.0f;
+  corr_afficher(); marquer_sale();
+  { char t[44]; snprintf(t, sizeof t, "Correction sonde %c%d,%d°", R.corr < 0 ? '-' : '+', abs(R.corr) / 10, abs(R.corr) % 10); journal(5, t); }
+}
 static void cb_bip(lv_event_t *e) { R.bip = lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED); marquer_sale(); }
 static void page_reg(lv_obj_t *p) {
   entete(p, 4, nullptr);
@@ -2479,7 +2554,7 @@ static void page_reg(lv_obj_t *p) {
   { lv_obj_t *ba = tuile(p, 726, 8, 54, 46); lv_obj_set_style_radius(ba, 23, 0); lv_obj_add_event_cb(ba, ouvrir_aide, LV_EVENT_CLICKED, NULL);
     txt_c(ba, "?", &f_txt22, OR, 0, 8, 54); }
   const char *nom[6] = {"Luminosité", "Veille écran", "Bip des touches", "Correction sonde", "Wi-Fi", "Avancé"};
-  const char *val[6] = {"", "", "", "+0,0°", "non configuré", ""};
+  const char *val[6] = {"", "", "", "", "non configuré", ""};
   for (int i = 0; i < 6; i++) {
     int x = 20 + (i % 2) * 385, y = 72 + (i / 2) * 114;
     lv_obj_t *t = tuile(p, x, y, 375, 102);
@@ -2501,6 +2576,14 @@ static void page_reg(lv_obj_t *p) {
       if (R.bip) lv_obj_add_state(sw_bip, LV_STATE_CHECKED);
       lv_obj_add_event_cb(sw_bip, cb_bip, LV_EVENT_VALUE_CHANGED, NULL);
       txt(t, "Un petit bip à chaque appui", &f_txt14, MU, 20, 56);
+    } else if (i == 3) {
+      lb_corr_val = txt(t, "", &f_txt28, OR, 20, 50); corr_afficher();
+      txt(t, "par 0,1°", &f_txt14, MU, 150, 64);
+      for (int k = 0; k < 2; k++) {   // boutons - et +
+        lv_obj_t *b = tuile(t, k ? 300 : 230, 44, 58, 48); lv_obj_set_style_radius(b, 24, 0);
+        txt_c(b, k ? "+" : "-", &f_txt28, OR, 0, 6, 58);
+        lv_obj_add_event_cb(b, cb_corr, LV_EVENT_CLICKED, (void *)(intptr_t)(k ? 1 : -1));
+      }
     } else if (i == 5) {
       txt(t, IC_RGT, &f_ico24, OR, 320, 14);
       txt(t, "Version, redémarrer, historique", &f_txt14, MU, 20, 56);
@@ -2920,6 +3003,12 @@ void loop() {
   if (reboot_a && millis() > reboot_a) { journal_sauve(); courbe_sauve(); sauver_config(); delay(200); ESP.restart(); }
   radio_sync(); radio_thermo();
   if (jsale && millis() - jsale > 20000) { jsale = 0; journal_sauve(); }
+  if (g_dht_evt) {
+    uint8_t e = g_dht_evt; g_dht_evt = 0; char t[44];
+    if (e == 1) snprintf(t, sizeof t, "Sonde muette (ligne %s), courant coupé 3 s", g_dht_niv ? "haute" : "basse");
+    else snprintf(t, sizeof t, "Sonde revenue après %d échecs", (int)g_dht_n);
+    g_qui = "Carte"; journal(5, t); g_qui = "Écran";
+  }
   if (millis() - diag_ecrit > 300000UL) {
     diag_ecrit = millis(); uint32_t m = (uint32_t)esp_get_minimum_free_heap_size();
     Preferences pr; pr.begin("diag", false); if (pr.getUInt("hmin", 0) != m) pr.putUInt("hmin", m); pr.end();

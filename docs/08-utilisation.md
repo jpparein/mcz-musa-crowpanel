@@ -42,7 +42,7 @@ Plusieurs programmes par semaine : **jours**, **heure de début et de fin** (la 
 
 <img src="photos-ecran/13-ecran-exterieur.jpg" width="560" alt="Page Extérieur">
 
-*Figure 8.3 : la page Extérieur : température et ciel du moment, prévisions **heure par heure** (ici de 11 h à 17 h) et sur **7 jours**, avec la probabilité de pluie.*
+*Figure 8.3 : la page Extérieur : température et ciel du moment, prévisions **heure par heure** (ici de 14 h à 20 h) et sur **7 jours**, avec la probabilité de pluie.*
 
 Cette page demande une petite API météo sur votre réseau (facultatif, [chapitre 9](09-aller-plus-loin.md)). Sans elle, la page reste vide et le reste du système fonctionne normalement.
 
@@ -57,7 +57,7 @@ Cette page demande une petite API météo sur votre réseau (facultatif, [chapit
 | Luminosité | de 100 % à **1 %** |
 | Veille écran | délai avant le retour à l'accueil ; **écran noir** la nuit (ou aussi le jour). Un toucher le rallume 10 s, 30 s ou 1 min ; **le premier toucher ne fait que rallumer** (il ne déclenche aucun ordre par erreur) |
 | Bip des touches | un petit bip à chaque appui (facultatif) |
-| Correction sonde | décalage ajouté à la température mesurée |
+| Correction sonde | décalage ajouté à la température mesurée, réglé avec les boutons **−** et **+** par 0,1 °C (de −5 à +5 °C) ; gardé après un redémarrage. À régler après quelques heures, en comparant avec un autre thermomètre |
 | Wi-Fi | réseau et **adresse de la carte** (à taper dans le navigateur du téléphone) ; reconnexion à la box |
 | Avancé | version du programme, redémarrage, **diagnostic** (mémoire libre, température de la puce, nombre de démarrages, cause du dernier), **historique** |
 
@@ -66,6 +66,10 @@ L'**historique** est le journal des actions : quand, quoi, **qui**. Quatre filtr
 ## 2. L'application web
 
 Sur le téléphone, la tablette ou le PC : `http://ADRESSE-DE-LA-CARTE/` (l'adresse est affichée dans Réglages, Wi-Fi). Cinq onglets en bas : **Poêle**, **Programmes**, **Extérieur**, **Réglages**, **Aide**. La page s'adapte à l'appareil (téléphone, tablette, PC) et au thème clair ou sombre.
+
+**L'installer comme une application** (icône de la flamme sur l'écran d'accueil, ouverture en plein écran) : sur Android, ouvrez la page dans Chrome, puis menu **⋮**, **Installer l'application** (ou **Ajouter à l'écran d'accueil**) ; sur iPhone, dans Safari, **Partager**, **Sur l'écran d'accueil**. Rien n'est gardé en copie sur le téléphone : l'application montre toujours l'état réel de la carte.
+
+**Depuis l'extérieur de la maison** : la carte ne doit jamais être ouverte directement sur internet (n'importe qui pourrait allumer le poêle). L'auteur passe par un **reverse proxy** (Nginx Proxy Manager sur un Raspberry Pi) avec une adresse DuckDNS, un certificat HTTPS Let's Encrypt et un **mot de passe** ; à la maison, le réseau local passe sans mot de passe. Dans Nginx Proxy Manager : un *Proxy Host* vers `http://ADRESSE-DE-LA-CARTE:80`, une *Access List* avec un utilisateur et « allow » sur votre réseau local (par exemple `192.168.1.0/24`, avec *Satisfy Any*), et un certificat SSL avec *Force SSL*. Sur Android, l'application installée demande ce mot de passe et le retient. **Sur iPhone**, une application ajoutée à l'écran d'accueil n'affiche pas la fenêtre de mot de passe du serveur : à l'extérieur, ouvrez plutôt la page depuis un **favori Safari**, où le mot de passe est demandé et retenu normalement.
 
 ### 2.1 Poêle
 

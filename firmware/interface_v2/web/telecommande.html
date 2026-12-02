@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Poêle">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Télécommande du poêle</title>
 <style>
   :root {
@@ -1230,6 +1233,8 @@ if (OLONG[location.hash]) onglet(OLONG[location.hash]);
 
 charger();
 setInterval(charger, 2000);
+// installation sur l'ecran d'accueil (icone, plein ecran)
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (x) {} }
 </script>
 </body>
 </html>

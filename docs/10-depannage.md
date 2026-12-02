@@ -8,6 +8,7 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges de la 
 |---|---|---|
 | `compile` échoue avec des chemins très longs | dossier de données trop profond (Windows) | utiliser `C:\ard` (chapitre 3, §2) |
 | l'écran **scintille** | PSRAM à 80 MHz | copier les dossiers `qio_opi` et `opi_opi` d'Elecrow (chapitre 3, §4) ; compiler avec `FlashMode=qio120` |
+| l'image **se décale** (la barre du menu remonte en haut, le tactile reste en bas), surtout quand on touche la page Poêle | l'écran reçoit sa part d'image trop tard quand la mémoire externe est occupée par un gros redessin | firmware à jour (tampon de l'écran de 20 lignes, copie par tranches, reprise au début de chaque image) ; voir [PIEGES.md](PIEGES.md#écran-de-la-crowpanel) |
 | `upload` : « port occupé » | un moniteur série ou un enregistreur tient le port | le fermer (y compris `journaliser.py`) |
 | `upload` : rien ne se passe | câble USB « alimentation seule », ou carte pas en mode téléchargement | autre câble ; maintenir BOOT et appuyer sur RESET |
 | `board list` ne montre pas la carte | pilote USB | essayer un autre port USB de l'ordinateur |
@@ -39,7 +40,8 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges de la 
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
-| le poêle **ne réagit pas** (alors que le journal dit « Radio : envoyé ») | CC1101 non calibré (corrigé dans ce dépôt : `MCSM0 = 0x14`), ou adresse fausse | vérifier que le firmware est à jour ; chaque trame envoyée ajoute « Radio : envoyé, retard max … µs » au journal (un retard au-delà de 100 µs signale une émission mal cadencée) |
+| le poêle **ne réagit pas** (alors que le journal dit « Radio : envoyé ») | CC1101 non calibré (corrigé dans ce dépôt : `MCSM0 = 0x14`), ou adresse fausse | vérifier que le firmware est à jour ; chaque trame envoyée ajoute « Radio : envoyé (… impulsions) » au journal ; « ÉCHEC d'envoi » signale un problème du périphérique RMT |
+| le poêle **rate certains ordres** (pas de bip une fois sur deux) | impulsions radio minutées par le processeur, retardées par l'écran (anciennes versions) | firmware à jour : les impulsions sont produites par le périphérique RMT, à la microseconde près |
 | le poêle **ne réagit pas** | mauvaise adresse, trop loin, télécommande d'origine en conflit | vérifier l'adresse (chapitre 5), rapprocher la carte, éteindre la télécommande d'origine |
 | le poêle réagit **sans bip** | drapeau d'action de l'utilisateur à 0 | les ordres venant de l'écran doivent bipper ; sinon vérifier `mcz_emission.h` (PROTOCOLE.md, bit `x9`) |
 | le poêle fait autre chose que demandé | tables de contrôle d'une autre télécommande | régénérer vos tables (chapitre 5, §4) |
@@ -51,7 +53,7 @@ Les problèmes les plus fréquents, classés par moment. Pour les pièges de la 
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
-| l'écran affiche `--.-` | sonde non branchée, mal branchée, ou figée | vérifier IO20, 3V3, GND (chapitre 2, §3) ; débrancher/rebrancher la sonde |
+| l'écran affiche `--.-` | sonde non branchée, mal branchée, ou figée | vérifier IO20, IO19 (le `+`), GND (chapitre 2, §3) ; le journal dit si la carte a coupé et rallumé la sonde (« Sonde muette … courant coupé 3 s ») ; si elle reste muette, la changer |
 | le thermostat reste inactif | pas de mesure valide | idem ; le mode MAN fonctionne sans sonde |
 | température trop haute | sonde trop près de l'écran ou du poêle | l'éloigner (20 à 30 cm de la carte au moins) |
 

@@ -33,6 +33,19 @@
 - **Port série occupé** pendant un téléversement : un programme de journalisation oublié tenait le port.
 - **Cache du navigateur** : ajouter `?v=2` à l'adresse pour forcer le rechargement pendant les essais.
 
+## Écran de la CrowPanel
+
+Cette carte est bon marché, mais son écran demande du soin pour être parfaitement stable. Ce qu'il faut savoir :
+
+- **Le principe** : l'image (800×480) est rangée dans la PSRAM, une mémoire externe. L'écran n'a pas de mémoire à lui : la puce doit lui envoyer l'image en continu, environ 40 fois par seconde. Le pilote d'Espressif copie l'image par petits morceaux dans un tampon en mémoire interne (le *bounce buffer*), et l'écran lit ce tampon.
+- **Scintillement** : PSRAM à 80 MHz, trop lente. Solution : les bibliothèques à 120 MHz d'Elecrow (chapitre 3, §4).
+- **Image décalée** (la barre du menu remonte en haut, le tactile reste en bas) : quand l'interface redessine une grande zone, la PSRAM est très occupée. Le morceau suivant arrive alors trop tard, l'écran perd sa place dans l'image et reste décalé. Ce défaut était à la limite : il est apparu d'un jour à l'autre, avec le même programme (probablement la chaleur : à 120 MHz, la PSRAM y est sensible). Trois corrections, toutes dans `interface_v2.ino` :
+  1. tampon de l'écran de **20 lignes** au lieu de 10 (plus de réserve) ; en échange, les tampons de dessin de LVGL passent de 30 à 20 lignes, pour garder la même mémoire interne ;
+  2. copie de chaque zone redessinée **par tranches de 4 lignes**, avec une courte pause, au lieu d'un seul gros bloc ;
+  3. à chaque fin d'image, la lecture **repart du début** (`esp_lcd_rgb_panel_restart` appelé dans l'événement `on_vsync`, comme l'option `LCD_RGB_RESTART_IN_VSYNC` d'Espressif, absente des bibliothèques Arduino précompilées) : un décalage ne dure plus qu'une image.
+- **Ce qui n'a pas marché** : baisser l'horloge de l'écran à 16 MHz (pire, image décalée en permanence) ; « recaler » l'écran après coup, toutes les 10 minutes ou après chaque écriture en flash (ça masque le défaut, ça ne l'empêche pas).
+- **Effet sur la radio** : un tampon d'écran plus gros occupe plus longtemps le processeur. Les impulsions radio, minutées par le processeur, prenaient jusqu'à 100 µs de retard, et le poêle ratait des ordres. Elles sont maintenant produites par le **périphérique RMT** de l'ESP32-S3, qui ne dépend plus du processeur.
+
 ## Interface
 
 - **Curseurs tactiles** : ils ne répondaient pas aux appuis rapides sur téléphone : de gros boutons de niveau les remplacent.

@@ -68,6 +68,14 @@ Résultat une fois tout branché (CC1101 sur J9/J11 ; la sonde DHT22, décrite a
 
 *Figure 2.6 : vue de profil : les blocs de fils Dupont dépassent du bord de la carte.*
 
+Le montage final de l'auteur : la carte est tenue par un support mural de tablette à pinces (Lucrave, « support mural court », environ 20 euros, voir chapitre 1), dont les pinces serrent les deux petits côtés de la carte sans toucher l'écran, l'antenne du CC1101 dépasse en haut, l'alimentation USB part vers une prise murale, et la sonde DHT22 pend sous la carte.
+
+<img src="photos-carte/26-montage-final-mur.jpg" width="360" alt="La carte fixée au mur dans son support à pinces">
+
+*Figure 2.7 : le montage final au mur.*
+
+> **La sonde sous la carte** : c'est pratique, mais l'écran et la puce chauffent un peu (la puce est vers 33 °C). Si la température affichée vous semble trop haute d'un ou deux degrés, rallongez les fils de la sonde et éloignez-la d'au moins 10 cm de la carte, plutôt sur le côté ou plus bas.
+
 - Après tout rebranchement du CC1101, **redémarrez la carte**.
 
 ## 3. La sonde DHT22
@@ -76,21 +84,21 @@ Sur la prise blanche **UART1-OUT** (ordre écrit sur la carte : IO19-RX1, IO20-T
 
 | DHT22 | Prise UART1-OUT |
 |---|---|
-| `+` (VCC) | 3V3 |
+| `+` (VCC) | **IO19-RX1** (et non 3V3) |
 | `OUT` (données) | **IO20-TX1** |
 | `-` (GND) | GND |
 
 <img src="photos-carte/03-prises-UART0-UART1-I2C.jpg" width="420" alt="Prises UART1-OUT">
 
-*Figure 2.7 : les prises de la carte ; la sonde se branche sur UART1-OUT.*
+*Figure 2.8 : les prises de la carte ; la sonde se branche sur UART1-OUT.*
 
 <img src="photos-carte/08-dht22-branche.jpg" width="420" alt="La sonde DHT22 branchée">
 
-*Figure 2.8 : la sonde DHT22 et ses trois fils (3V3, données sur IO20, GND).*
+*Figure 2.9 : la sonde DHT22 et ses trois fils (sur cette photo, le « + » est encore sur 3V3 : mettez-le sur IO19).*
 
 Placez la sonde à **20-30 cm de la carte** (l'écran chauffe un peu) et à l'abri du soleil et des courants d'air du poêle. Sans sonde valide, l'écran affiche `--.-` et le thermostat (modes AUTO et ECO) reste inactif ; le mode MAN fonctionne quand même.
 
-> La sonde peut se figer rarement (plusieurs heures dans un cas observé sur la première version). Le firmware ignore les valeurs aberrantes et affiche `--.-` si elle ne répond plus.
+> **Pourquoi le `+` sur IO19 et pas sur 3V3** : une DHT22 peut se figer (une nuit, l'auteur l'a retrouvée muette, et une fois plusieurs heures sur la première version). Elle ne repart qu'en lui coupant le courant. Alimentée par IO19 (elle consomme à peine 1,5 mA), la carte le fait toute seule : après 2 minutes sans réponse, elle coupe la sonde 3 secondes puis la rallume, et le journal note « Sonde muette (ligne haute ou basse), courant coupé 3 s », puis « Sonde revenue après … échecs ». Si le `+` reste sur 3V3, tout marche aussi, mais une sonde figée le restera jusqu'au débranchement. Le firmware ignore aussi les valeurs aberrantes et affiche `--.-` si la sonde ne répond plus.
 
 ## 4. Vérification
 

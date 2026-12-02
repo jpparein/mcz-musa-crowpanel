@@ -20,7 +20,7 @@ Format conseillé : photos **JPEG**, largeur 1600 px environ, bien éclairées, 
 | `15-ecran-wifi-portail.jpg` | l'écran qui explique la connexion au Wi-Fi « MCZ-Poele » | 6 |
 | `16-installation-complete.jpg` | la carte, le poêle et la télécommande d'origine dans la même pièce (vue d'ensemble) | 0 ou 7 |
 
-Autres photos déjà ajoutées : `23-tableau-broches-j9-j11.jpg`, `24-profil-fils-dupont.jpg` (photos-carte/), `25-ecran-accueil.jpg` (photos-ecran/). Les écrans sont dans `docs/photos-ecran/`.
+Autres photos déjà ajoutées : `23-tableau-broches-j9-j11.jpg`, `24-profil-fils-dupont.jpg`, `26-montage-final-mur.jpg` (photos-carte/), `25-ecran-accueil.jpg` (photos-ecran/). Les écrans sont dans `docs/photos-ecran/`.
 
 ## Utiles
 

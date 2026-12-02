@@ -11,8 +11,11 @@
 | 1 | alimentation **USB 5 V** (1 A ou plus) | la carte s'alimente par son port USB-5V-IN |
 | 1 | câble USB de données | pour le premier envoi du programme |
 | — | **la télécommande d'origine (MAX LCD)** | indispensable pour capturer l'adresse et vérifier les trames |
+| 1 | support mural de tablette **à pinces** (facultatif) | celui de l'auteur : « Support mural iPad 360° en aluminium, tablettes 4,7-13" » de la marque **Lucrave** (Amazon, version **support mural court**, environ 20 euros). Base en aluminium vissée au mur, rotule 360°, pinces réglables de 11,9 à 24,5 cm : la carte est tenue par ses deux petits côtés. Voir chapitre 2, fixation murale. |
 
 Coût indicatif : la carte CrowPanel (environ 50 à 60 euros), le CC1101 (quelques euros), le DHT22 (quelques euros).
+
+> **À savoir sur cet écran.** La CrowPanel Advance 7" (DIS02170A) est une bonne affaire pour le prix, mais son écran est **délicat à rendre parfaitement stable**. L'image est rangée dans une mémoire externe un peu lente, et l'écran la lit en continu : avec des réglages standard, il peut scintiller, ou l'image peut se décaler (la barre du menu remonte en haut). Le firmware de ce dépôt contient les réglages qui corrigent ces deux défauts, au terme de pas mal d'essais. Si vous partez de zéro avec cette carte, prévoyez du temps pour l'affichage. Détails dans [PIEGES.md](PIEGES.md#écran-de-la-crowpanel).
 
 ## Ce que doit montrer chaque photo
 

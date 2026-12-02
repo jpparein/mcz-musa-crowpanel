@@ -10,7 +10,7 @@
 | `mcz_decode.h` | lecture d'une trame : **votre adresse est ici** |
 | `mcz_emission.h`, `mcz_tables.h` | fabrication d'une trame (calcul + tables de contrôle) |
 | `mcz_autotest.h` | 12 cas de test rejoués au démarrage |
-| `ecran_lovyan.h` | pilote d'écran (tampon intermédiaire : c'est lui qui évite le scintillement) |
+| `ecran_lovyan.h` | ancien pilote d'écran, gardé en secours (`PILOTE_ESP_LCD 0`) ; par défaut le programme utilise le pilote d'Espressif, réglé contre le scintillement et le décalage de l'image (voir [PIEGES.md](PIEGES.md#écran-de-la-crowpanel)) |
 | `f_*.c`, `icones.h` | polices avec accents et icônes de l'écran |
 | `web/telecommande.html` | l'application web (une seule page) |
 | `page_web.h` | cette page **compressée**, générée par `outils/web_vers_h.py` |

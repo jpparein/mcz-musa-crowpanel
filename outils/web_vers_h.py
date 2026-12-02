@@ -4,13 +4,19 @@
 import gzip, pathlib
 
 dossier = pathlib.Path(__file__).resolve().parents[1] / 'firmware' / 'interface_v2'
-pages = [('PAGE_TELECOMMANDE', 'telecommande.html')]
+# (nom C, fichier dans web/, compresser ?) : les images PNG sont deja compressees
+pages = [('PAGE_TELECOMMANDE', 'telecommande.html', True),
+         ('PAGE_MANIFESTE', 'manifest.webmanifest', True),
+         ('PAGE_SW', 'sw.js', True),
+         ('ICONE_192', 'icons/icon-192.png', False),
+         ('ICONE_512', 'icons/icon-512.png', False),
+         ('ICONE_APPLE', 'icons/apple-touch-icon.png', False)]
 
 lignes = ['// Genere par v2-crowpanel/outils/web_vers_h.py a partir de interface_v2/web/ : ne pas modifier a la main.',
           '#pragma once', '#include <stdint.h>', '']
-for nom, fichier in pages:
+for nom, fichier, comp in pages:
     brut = (dossier / 'web' / fichier).read_bytes()
-    z = gzip.compress(brut, compresslevel=9, mtime=0)
+    z = gzip.compress(brut, compresslevel=9, mtime=0) if comp else brut
     lignes.append('// %s : %d octets, %d compresses' % (fichier, len(brut), len(z)))
     lignes.append('static const uint8_t %s[] = {' % nom)
     for i in range(0, len(z), 24):

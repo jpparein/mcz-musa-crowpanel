@@ -6,7 +6,7 @@ Ce dépôt est un **tutoriel complet, de zéro** : il part de la télécommande 
 
 | Écran de la carte | Application sur téléphone | Onglet Extérieur |
 |---|---|---|
-| <img src="docs/photos-ecran/25-ecran-accueil.jpg" width="330" alt="Écran de la carte, page Accueil"> | <img src="docs/photos-web/poele-telephone-sombre.png" width="230" alt="Application, onglet Poêle"> | <img src="docs/photos-web/exterieur-telephone-clair.png" width="230" alt="Onglet Extérieur"> |
+| <img src="docs/photos-ecran/25-ecran-accueil.jpg" width="330" alt="Écran de la carte, page Accueil"> | <img src="docs/photos-web/poele-telephone-clair.png" width="230" alt="Application, onglet Poêle"> | <img src="docs/photos-web/exterieur-telephone-clair.png" width="230" alt="Onglet Extérieur"> |
 
 ## Ce que ça fait
 

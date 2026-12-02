@@ -8,6 +8,6 @@
 // Passer a true seulement apres l'autotest 12/12 et les verifications du tuto (chapitre 7).
 #define EMISSION_AUTORISEE false
 
-// Facultatif : adresse d'une API meteo locale (format de la station du jardin de l'auteur, voir chapitre 9).
+// Facultatif : adresse d'une API meteo locale (format de ma station meteo du jardin, voir chapitre 9).
 // Vide = onglet Exterieur sans donnees.
 // #define METEO_URL "http://192.168.1.50/meteo/api.php"

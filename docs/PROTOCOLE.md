@@ -1,6 +1,6 @@
 # Protocole radio des télécommandes MCZ (Musa / Club / Suite, télécommande « MAX LCD »)
 
-Aucune documentation publique de ce protocole n'existe à notre connaissance. Tout ce qui suit a été retrouvé par écoute et essais sur un poêle MCZ Musa Comfort Air 2.0 avec sa télécommande « MAX LCD », puis validé en émettant réellement vers le poêle.
+À ma connaissance, aucune documentation publique de ce protocole n'existe. J'ai tout retrouvé par écoute et par essais sur mon poêle MCZ Musa Comfort Air 2.0 et sa télécommande « MAX LCD », puis je l'ai validé en émettant réellement vers le poêle.
 
 Statut des informations : **[établi]** = vérifié sur des trames réelles et/ou à l'émission ; **[déduit]** = calculé par linéarité et vérifié sur au moins une trame réelle ; **[non vérifié]** = hypothèse.
 

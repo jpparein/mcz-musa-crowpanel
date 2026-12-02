@@ -43,7 +43,7 @@ Avec les réglages standard d'Arduino, l'écran de la CrowPanel **scintille**. L
 
 1. Téléchargez le dépôt Elecrow (bouton *Code → Download ZIP*) :
    <https://github.com/Elecrow-RD/CrowPanel-Advance-7-HMI-ESP32-S3-AI-Powered-IPS-Touch-Screen-800x480>
-2. Dans le zip, ouvrez `ESP32S3_120M\esp32s3\`. Vous y trouvez deux dossiers qui nous intéressent : **`qio_opi`** et **`opi_opi`**.
+2. Dans le zip, ouvrez `ESP32S3_120M\esp32s3\`. Vous y trouvez les deux dossiers utiles : **`qio_opi`** et **`opi_opi`**.
 3. Allez dans le dossier du noyau installé :
    `C:\ard\data\packages\esp32\tools\esp32-arduino-libs\idf-release_v5.1-632e0c2a\esp32s3\`
 4. **Faites une copie de sauvegarde** des deux dossiers `qio_opi` et `opi_opi` qui s'y trouvent, puis **remplacez-les** par ceux d'Elecrow.

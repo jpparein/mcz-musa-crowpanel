@@ -75,7 +75,7 @@ Mon montage final : la carte est tenue par un support mural de tablette à pince
 
 *Figure 2.7 : le montage final au mur.*
 
-> **La sonde sous la carte** : c'est le plus pratique, tout tient dans un seul boîtier au mur. L'écran et la puce chauffent un peu, la sonde peut donc lire un peu trop haut (chez moi, environ 1 °C de plus que la télécommande d'origine). Il suffit de régler la **correction de la sonde** dans les Réglages de l'écran (boutons − et +, par 0,1 °C) : posez un autre thermomètre à côté, attendez quelques heures que tout soit stable, puis corrigez l'écart. La correction est gardée après un redémarrage.
+> **La sonde sous la carte** : c'est le plus pratique, tout tient dans un seul boîtier au mur. Chez moi, la température affichée est proche de celle du thermomètre de la télécommande d'origine. L'écran et la puce chauffent un peu : si besoin, la **correction de la sonde** dans les Réglages de l'écran (boutons − et +, par 0,1 °C) permet de rectifier, en comparant avec un autre thermomètre une fois que tout est stable. La correction est gardée après un redémarrage.
 
 ## 3. La sonde DHT22
 

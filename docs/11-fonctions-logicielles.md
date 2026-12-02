@@ -150,4 +150,4 @@ L'ESP32-S3 a peu de mémoire **interne**, et le Wi-Fi en a besoin. Règles suivi
 - Les *timers* de l'interface s'exécutent dans la boucle LVGL : aucune attente bloquante (`delay`) n'y est permise.
 - Après toute modification de `telecommande.html`, relancer `outils/web_vers_h.py` pour régénérer `page_web.h`, puis recompiler.
 
-Suite : [10. Dépannage](10-depannage.md) · Retour au [README](../README.md)
+Suite : [12. Le résultat final](12-resultat-final.md) · Retour au [README](../README.md)

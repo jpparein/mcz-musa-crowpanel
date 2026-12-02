@@ -37,6 +37,7 @@ Le **protocole radio** de ces poêles n'était documenté nulle part : il est d�
 | 9 | [Pour aller plus loin](docs/09-aller-plus-loin.md) | météo, sauvegarde, modifier l'interface |
 | 10 | [Dépannage](docs/10-depannage.md) | quand ça ne marche pas |
 | 11 | [Les fonctions du logiciel](docs/11-fonctions-logicielles.md) | comprendre le firmware en détail : radio, thermostat, programmes, journal, courbe, API web, mémoire |
+| 12 | [Le résultat final](docs/12-resultat-final.md) | voir l'installation terminée : photos au mur, application, coût et temps |
 
 Pour la théorie de la méthode : [docs/PROTOCOLE.md](docs/PROTOCOLE.md) (les trames) et [docs/PIEGES.md](docs/PIEGES.md) (les erreurs de la première version, toujours valables côté radio).
 

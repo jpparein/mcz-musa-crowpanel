@@ -1,8 +1,18 @@
 # Télécommande tactile pour poêle à pellets MCZ : CrowPanel 7" + CC1101
 
-Une seule carte, un écran tactile 7", une puce radio à quelques euros : elle **remplace la télécommande d'origine** d'un poêle à pellets MCZ (Musa / Club Comfort Air 2.0, télécommande « MAX LCD », 434,5 MHz) et sert en plus une **application web** pour le téléphone et la tablette.
+Ce projet domotise mon poêle à pellets **MCZ Musa** (Comfort Air 2.0, télécommande « MAX LCD », 434,5 MHz). C'est la **deuxième version** (v2) de mon projet [mcz-musa-esp32-telecommande](https://github.com/jpparein/mcz-musa-esp32-telecommande).
 
-Ce dépôt est un **tutoriel complet, de zéro** : il part de la télécommande d'origine, on **capture ses trames radio**, on les **décode**, puis on construit et on installe le firmware. À la fin, vous avez le même résultat que moi, avec **votre** poêle et **votre** télécommande.
+## Pourquoi une deuxième version ?
+
+La première version fonctionnait pleinement, mais elle avait un défaut : **sans la box ou sans internet, elle ne marchait plus**. J'avais bien prévu un mode de secours, mais il demandait des manipulations peu faciles pour quelqu'un qui n'est pas du métier, et je ne suis pas seul à la maison.
+
+J'ai donc choisi une carte qui réunit **un écran tactile 7" et l'ESP32**, avec une puce radio à quelques euros. Elle parle **directement au poêle par radio**, depuis l'écran : elle reste **autonome**, même si la box ou internet tombe en panne. Elle remplace la télécommande d'origine.
+
+Le poêle se pilote toujours depuis un **smartphone ou une tablette**, à la maison comme à l'extérieur. Si le réseau de la maison tombe, seuls les téléphones ne répondent plus : **l'écran mural, lui, continue de fonctionner**.
+
+## Un tutoriel complet
+
+Ce dépôt est un **tutoriel de zéro** : il part de la télécommande d'origine, on **capture ses trames radio**, on les **décode**, puis on construit et on installe le firmware. À la fin, vous avez le même résultat que moi, avec **votre** poêle et **votre** télécommande.
 
 | Écran de la carte | Application sur téléphone | Onglet Extérieur |
 |---|---|---|

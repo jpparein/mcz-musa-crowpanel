@@ -4,11 +4,28 @@ Ce projet domotise mon poêle à pellets **MCZ Musa** (Comfort Air 2.0, téléco
 
 ## Pourquoi une deuxième version ?
 
-La première version fonctionnait pleinement, mais elle avait un défaut : **sans la box ou sans internet, elle ne marchait plus**. J'avais bien prévu un mode de secours, mais il demandait des manipulations peu faciles pour quelqu'un qui n'est pas du métier, et je ne suis pas seul à la maison.
+La première version fonctionnait pleinement, mais elle avait un défaut : **sans la box ou sans internet, elle ne marchait plus**. J'avais bien prévu un mode de secours, un Wi-Fi de secours : pas besoin d'être technicien pour s'en servir, mais ce n'est pas pratique, et quelqu'un qui n'est pas à l'aise avec l'informatique ne sait pas forcément le faire. Or je ne suis pas seul à la maison.
 
-J'ai donc choisi une carte qui réunit **un écran tactile 7" et l'ESP32**, avec une puce radio à quelques euros. Elle parle **directement au poêle par radio**, depuis l'écran : elle reste **autonome**, même si la box ou internet tombe en panne. Elle remplace la télécommande d'origine.
+J'ai donc choisi une carte qui réunit **un écran tactile 7" et l'ESP32**, avec une puce radio à quelques euros. Elle parle **directement au poêle par radio**, depuis l'écran : elle reste **autonome**, même si la box ou internet tombe en panne. Elle remplace la télécommande d'origine, et l'écran tactile est **plus agréable à regarder et plus facile à utiliser** : tout se lit d'un coup d'œil (température, consigne, flamme, ventilateurs, météo) et chaque réglage se fait d'un toucher, sans enchaîner les appuis sur de petites touches.
 
 Le poêle se pilote toujours depuis un **smartphone ou une tablette**, à la maison comme à l'extérieur. Si le réseau de la maison tombe, seuls les téléphones ne répondent plus : **l'écran mural, lui, continue de fonctionner**.
+
+## Et le module Wi-Fi officiel de MCZ ?
+
+MCZ vend un kit Wi-Fi pour ce poêle : le « Kit WiFi MCZ + câblage Musa 2.0 Comfort Air » (réf. 4015011), affiché à **499 € TTC** chez un revendeur en décembre 2026 ([La Centrale du Poêle](https://www.lacentraledupoele.com/produit/18113-kit-wi-fi-mcz-musa-20-c-air)). En face, mon installation coûte **environ 70 à 100 €** (détail au [chapitre 12](docs/12-resultat-final.md#ce-que-ça-coûte)), soit **5 à 7 fois moins**.
+
+Et pour ce prix, j'ai plus :
+
+| | Kit Wi-Fi MCZ | Ce projet |
+|---|---|---|
+| Prix | environ 499 € | environ 70 à 100 € |
+| Écran tactile mural | non (un module dans le poêle et une application) | **oui, 7"** |
+| Pilotage depuis le téléphone | oui, par l'application du fabricant | oui, par l'application servie par la carte, à la maison et à l'extérieur |
+| Fonctionne sans box ni internet | — | **oui, depuis l'écran** (la radio va directement au poêle) |
+| Thermostat et programmes de la semaine dans la carte | — | **oui** |
+| Journal « qui a fait quoi », courbe de température, météo du jardin | — | **oui** |
+| Évolutif | non, logiciel fermé du fabricant | **oui** : code ouvert, je peux ajouter ce que je veux |
+| Installation | carte et câblage à poser dans le poêle | rien à ouvrir : la carte imite la télécommande |
 
 ## Un tutoriel complet
 

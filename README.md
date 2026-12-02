@@ -21,11 +21,13 @@ Et pour ce prix, j'ai plus :
 | Prix | environ 499 € | environ 70 à 100 € |
 | Écran tactile mural | non (un module dans le poêle et une application) | **oui, 7"** |
 | Pilotage depuis le téléphone | oui, par l'application du fabricant | oui, par l'application servie par la carte, à la maison et à l'extérieur |
-| Fonctionne sans box ni internet | — | **oui, depuis l'écran** (la radio va directement au poêle) |
-| Thermostat et programmes de la semaine dans la carte | — | **oui** |
-| Journal « qui a fait quoi », courbe de température, météo du jardin | — | **oui** |
+| Fonctionne sans box ni internet | non annoncé | **oui, depuis l'écran** (la radio va directement au poêle) |
+| Thermostat et programmes de la semaine dans la carte | non annoncé | **oui** |
+| Journal « qui a fait quoi », courbe de température, météo du jardin | non annoncé | **oui** |
 | Évolutif | non, logiciel fermé du fabricant | **oui** : code ouvert, je peux ajouter ce que je veux |
 | Installation | carte et câblage à poser dans le poêle | rien à ouvrir : la carte imite la télécommande |
+
+« Non annoncé » : ni MCZ ni les revendeurs ne décrivent ces fonctions pour ce kit ; ils indiquent seulement le pilotage à distance depuis une application.
 
 ## Un tutoriel complet
 

@@ -1,0 +1,7 @@
+# Fichiers générés automatiquement : non comptés dans les statistiques de langages de GitHub
+firmware/interface_v2/f_*.c linguist-generated
+firmware/interface_v2/page_web.h linguist-generated
+firmware/interface_v2/mcz_tables.h linguist-generated
+firmware/interface_v2/mcz_autotest.h linguist-generated
+# Fichier de réglages de la bibliothèque LVGL (modèle fourni par LVGL)
+firmware/lv_conf.h linguist-vendored

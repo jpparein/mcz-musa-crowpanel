@@ -8,7 +8,7 @@ Vous pouvez la partager et l'adapter, y compris commercialement, à condition de
 
 Attribution suggérée :
 
-> « Télécommande tactile pour poêle à pellets MCZ : CrowPanel 7" + CC1101 », Jean-Philippe PAREIN (jpparein), dépôt `mcz-musa-crowpanel`, CC BY 4.0.
+> « Télécommande tactile pour poêle à pellets MCZ : CrowPanel 7" + CC1101 + sonde DHT22 », Jean-Philippe PAREIN (jpparein), dépôt `mcz-musa-crowpanel`, CC BY 4.0.
 
 **Exception** : les deux photos du support mural (`docs/photos/materiel/support-lucrave-*.jpg`) sont celles du vendeur Lucrave (Amazon). Elles ne sont pas de moi et ne sont pas couvertes par cette licence.
 

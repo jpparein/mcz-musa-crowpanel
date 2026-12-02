@@ -1,4 +1,4 @@
-# Télécommande tactile pour poêle à pellets MCZ : CrowPanel 7" + CC1101
+# Télécommande tactile pour poêle à pellets MCZ : CrowPanel 7" + CC1101 + sonde DHT22
 
 Ce projet domotise mon poêle à pellets **MCZ Musa** (Comfort Air 2.0, télécommande « MAX LCD », 434,5 MHz). C'est la **deuxième version** (v2) de mon projet [mcz-musa-esp32-telecommande](https://github.com/jpparein/mcz-musa-esp32-telecommande).
 

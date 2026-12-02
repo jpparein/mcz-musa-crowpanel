@@ -104,7 +104,7 @@ Un poêle est un appareil de chauffage. Faites chaque premier essai **en étant 
 
 ## Comment ce projet a été fait
 
-Ce projet est celui de **Jean-Philippe PAREIN** : le matériel, le choix des fonctions, l'architecture, les captures radio, les essais sur le poêle et **toutes les validations en réel** sont de lui, sur son propre matériel.
+C'est mon projet, sur mon poêle et mon matériel : j'ai choisi les fonctions et l'architecture, fait les captures radio, les essais sur le poêle et **toutes les validations en réel**.
 
 Pour aller plus vite, je me suis fait aider par **Claude Code** (l'assistant d'IA d'Anthropic), à qui j'ai **délégué certaines tâches** : écriture et mise au point de morceaux de code, scripts d'analyse des trames, rédaction et mise en page de la documentation, captures d'écran. J'ai dirigé le travail, relu et testé chaque étape ; rien n'a été mis en service sur le poêle sans que je l'essaie moi-même.
 

@@ -8,6 +8,6 @@ Vous pouvez partager et adapter ces contenus, y compris commercialement, à cond
 
 Attribution suggérée :
 
-> « Télécommande connectée pour poêle MCZ (ESP32 + CC1101) », Jean-Philippe PAREIN (jpparein), dépôt `mcz-musa-esp32-telecommande`, CC BY 4.0.
+> « Télécommande tactile pour poêle à pellets MCZ : CrowPanel 7" + CC1101 », Jean-Philippe PAREIN (jpparein), dépôt `mcz-musa-crowpanel`, CC BY 4.0.
 
 Le code source (`firmware/`, `web/`, `analyse/`) reste sous licence MIT : voir `LICENSE`.

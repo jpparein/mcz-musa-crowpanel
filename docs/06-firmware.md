@@ -1,5 +1,7 @@
 # 6. Le firmware : régler, compiler, envoyer, connecter
 
+[![🇬🇧 English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-2456A6?style=for-the-badge)](06-firmware.en.md) [![🇫🇷 Français](https://img.shields.io/badge/%F0%9F%87%AB%F0%9F%87%B7%20Fran%C3%A7ais-41644A?style=for-the-badge)](06-firmware.md)
+
 À ce stade vous avez : la carte câblée, les outils installés, **votre adresse** (chapitre 5). On installe maintenant le programme complet (`firmware/interface_v2`).
 
 ## 1. Ce qu'il y a dans le dossier

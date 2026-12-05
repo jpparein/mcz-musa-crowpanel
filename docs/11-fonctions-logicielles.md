@@ -1,5 +1,7 @@
 # 11. Les fonctions du logiciel, en détail
 
+[![🇬🇧 English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-2456A6?style=for-the-badge)](11-fonctions-logicielles.en.md) [![🇫🇷 Français](https://img.shields.io/badge/%F0%9F%87%AB%F0%9F%87%B7%20Fran%C3%A7ais-41644A?style=for-the-badge)](11-fonctions-logicielles.md)
+
 Ce chapitre est la **visite guidée du firmware** (`firmware/interface_v2/`). Il ne sert pas à installer (chapitres 2 à 8) mais à **comprendre ce que fait chaque morceau**, pour le modifier ou le réutiliser. Les noms de fonctions sont ceux du fichier `interface_v2.ino`.
 
 ## 1. Vue d'ensemble
@@ -152,4 +154,4 @@ L'ESP32-S3 a peu de mémoire **interne**, et le Wi-Fi en a besoin. Règles suivi
 - Les *timers* de l'interface s'exécutent dans la boucle LVGL : aucune attente bloquante (`delay`) n'y est permise.
 - Après toute modification de `telecommande.html`, relancer `outils/web_vers_h.py` pour régénérer `page_web.h`, puis recompiler.
 
-Suite : [12. Le résultat final](12-resultat-final.md) · Retour au [README](../README.md)
+Suite : [12. Le résultat final](12-resultat-final.md) · Retour au [README](../README.fr.md)

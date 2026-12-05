@@ -1,5 +1,7 @@
 # 0. Avant de commencer
 
+[![🇬🇧 English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-2456A6?style=for-the-badge)](00-avant-de-commencer.en.md) [![🇫🇷 Français](https://img.shields.io/badge/%F0%9F%87%AB%F0%9F%87%B7%20Fran%C3%A7ais-41644A?style=for-the-badge)](00-avant-de-commencer.md)
+
 ## Le principe en 4 phrases
 
 1. Votre télécommande parle au poêle en **radio** (434,5 MHz), avec des trames qui contiennent l'**adresse** de la télécommande, la **flamme**, les **ventilateurs** et le **mode**.

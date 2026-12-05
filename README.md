@@ -1,159 +1,166 @@
-# Télécommande tactile pour poêle à pellets MCZ : CrowPanel 7" + CC1101 + sonde DHT22
+# MCZ Musa pellet stove touchscreen remote with 7-inch CrowPanel, ESP32-S3 and CC1101
 
-![Télécommande tactile V2 pour poêle MCZ Musa, avec l’application sur smartphone et l’écran mural de 7 pouces](docs/mcz-musa-v2.jpg)
+[![🇬🇧 English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-2456A6?style=for-the-badge)](README.md) [![🇫🇷 Français](https://img.shields.io/badge/%F0%9F%87%AB%F0%9F%87%B7%20Fran%C3%A7ais-41644A?style=for-the-badge)](README.fr.md)
 
-[![Licence du code : MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Licence de la documentation : CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](LICENSE-DOCS.md) ![ESP32-S3](https://img.shields.io/badge/ESP32--S3-CrowPanel%207%22-E7352C) ![Arduino](https://img.shields.io/badge/Arduino-esp32%203.0.7-00979D?logo=arduino&logoColor=white) ![LVGL](https://img.shields.io/badge/LVGL-8.3-343839) ![Radio](https://img.shields.io/badge/radio-CC1101%20434%2C5%20MHz-orange) ![Testé en réel](https://img.shields.io/badge/test%C3%A9-en%20r%C3%A9el%20sur%20MCZ%20Musa-brightgreen)
+![MCZ Musa V2 pellet stove remote with the smartphone app and the 7-inch wall-mounted touchscreen](docs/mcz-musa-v2.jpg)
 
-Ce projet domotise mon poêle à pellets **MCZ Musa** (Comfort Air 2.0, télécommande « MAX LCD », 434,5 MHz). C'est la **deuxième version** (v2) de mon projet [mcz-musa-esp32-telecommande](https://github.com/jpparein/mcz-musa-esp32-telecommande).
+[![Code license: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Documentation license: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](LICENSE-DOCS.en.md) ![ESP32-S3](https://img.shields.io/badge/ESP32--S3-CrowPanel%207%22-E7352C) ![Arduino](https://img.shields.io/badge/Arduino-esp32%203.0.7-00979D?logo=arduino&logoColor=white) ![LVGL](https://img.shields.io/badge/LVGL-8.3-343839) ![Radio](https://img.shields.io/badge/radio-CC1101%20434.5%20MHz-orange) ![Tested on an MCZ Musa](https://img.shields.io/badge/tested-on%20MCZ%20Musa-brightgreen)
 
-**[Commencer le tutoriel](docs/00-avant-de-commencer.md)** · [Voir le résultat final](docs/12-resultat-final.md)
+I built this controller for my **MCZ Musa Comfort Air 2.0 pellet stove**, which uses the MAX LCD remote at 434.5 MHz. This is v2 of my [original ESP32 pellet stove remote project](https://github.com/jpparein/mcz-musa-esp32-telecommande).
 
-| Mon montage au mur | L'écran tactile, page Accueil |
+**[Start the tutorial](docs/00-avant-de-commencer.en.md)** · [See the finished installation](docs/12-resultat-final.en.md)
+
+| My wall-mounted installation | Touchscreen home screen |
 |---|---|
-| <img src="docs/photos-carte/26-montage-final-mur.jpg" width="260" alt="La carte fixée au mur dans son support"> | <img src="docs/photos-ecran/25-ecran-accueil.jpg" width="460" alt="Page Accueil de l'écran"> |
+| <img src="docs/photos-carte/26-montage-final-mur.jpg" width="260" alt="CrowPanel in its wall bracket"> | <img src="docs/photos-ecran/25-ecran-accueil.jpg" width="460" alt="Touchscreen home screen"> |
 
-## Pourquoi une deuxième version ?
+## Why build a second version?
 
-La première version fonctionnait pleinement, mais elle avait un défaut : **sans la box ou sans internet, elle ne marchait plus**. Quand la box tombait en panne, il fallait connecter le téléphone au Wi-Fi de secours de l'ESP32 : pas besoin d'être technicien, mais ce n'est pas pratique, et quelqu'un qui n'est pas à l'aise avec l'informatique ne sait pas forcément le faire. Or je ne suis pas seul à la maison. Avec la V2, tout le monde peut régler le poêle directement au mur.
+The first version worked, but using it when the router or internet went down was inconvenient. If the router failed, you had to connect a phone to the ESP32’s fallback Wi-Fi. That is straightforward for someone who knows the setup, but not for everyone at home. With V2, anyone can control the stove from the wall.
 
-J'ai donc choisi une carte qui réunit **un écran tactile 7" et l'ESP32**, avec une puce radio à quelques euros. Elle parle **directement au poêle par radio**, depuis l'écran : elle reste **autonome**, même si la box ou internet tombe en panne. Elle remplace la télécommande d'origine, et l'écran tactile est **plus agréable à regarder et plus facile à utiliser** : tout se lit d'un coup d'œil (température, consigne, flamme, ventilateurs, météo) et chaque réglage se fait d'un toucher, sans enchaîner les appuis sur de petites touches.
+I chose a board that combines a **7-inch touchscreen and an ESP32**, with a radio module that costs a few euros. The touchscreen sends **RF commands directly to the stove**, so it remains **standalone** even if the router or internet goes down. It replaces the original remote and is easier to read and operate. Temperature, setpoint, flame, fan levels and weather are visible at a glance, and changing a setting takes a tap instead of repeated presses on small buttons.
 
-Le poêle se pilote toujours depuis un **smartphone ou une tablette**, à la maison comme à l'extérieur. Si le réseau de la maison tombe, seuls les téléphones ne répondent plus : **l'écran mural, lui, continue de fonctionner**.
+You can still use a **phone or tablet** at home or away. During a home network outage, the **wall-mounted touchscreen keeps working**.
 
-## Et le module Wi-Fi officiel de MCZ ?
+## How does it compare with the official MCZ Wi-Fi kit?
 
-MCZ vend un kit Wi-Fi pour ce poêle : le « Kit WiFi MCZ + câblage Musa 2.0 Comfort Air » (réf. 4015011), affiché à **499 € TTC** chez un revendeur en décembre 2026 ([La Centrale du Poêle](https://www.lacentraledupoele.com/produit/18113-kit-wi-fi-mcz-musa-20-c-air)). En face, cette deuxième version m'a coûté **88,99 €** (la carte 69 € et le support 19,99 €, la radio et la sonde venant de ma première version ; détail au [chapitre 12](docs/12-resultat-final.md#ce-que-ça-coûte)), soit **plus de 5 fois moins**.
+In December 2026 a retailer listed the official MCZ Wi-Fi and wiring kit for the Musa 2.0 Comfort Air (part 4015011) at **€499 including VAT** ([La Centrale du Poêle](https://www.lacentraledupoele.com/produit/18113-kit-wi-fi-mcz-musa-20-c-air)). I spent **€88.99** on V2: €69 for the board and €19.99 for the bracket. I reused the radio and sensor from V1. See the [cost breakdown](docs/12-resultat-final.en.md#cost). That is less than one fifth of the listed kit price.
 
-Et pour ce prix, j'ai plus :
-
-| | Kit Wi-Fi MCZ | Ce projet |
+| | MCZ Wi-Fi kit | This project |
 |---|---|---|
-| Prix | 499 € | **88,99 €** (une centaine d'euros en partant de zéro) |
-| Écran tactile mural | non (un module dans le poêle et une application) | **oui, 7"** |
-| Pilotage depuis le téléphone | oui, par l'application du fabricant | oui, par l'application servie par la carte, à la maison et à l'extérieur |
-| Fonctionne sans box ni internet | non annoncé | **oui, depuis l'écran** (la radio va directement au poêle) |
-| Thermostat et programmes de la semaine dans la carte | non annoncé | **oui** |
-| Journal « qui a fait quoi », courbe de température, météo du jardin | non annoncé | **oui** |
-| Évolutif | non, logiciel fermé du fabricant | **oui** : code ouvert, je peux ajouter ce que je veux |
-| Installation | carte et câblage à poser dans le poêle | rien à ouvrir : la carte imite la télécommande |
+| Price | €499 | **€88.99** (around €100 starting from scratch) |
+| Wall-mounted touchscreen | No (stove module and app) | **Yes, 7 inches** |
+| Phone control | Manufacturer’s app | App served by the board, at home and away |
+| Works without a router or internet | Unspecified | **Yes, from the touchscreen** over direct RF |
+| On-board thermostat and weekly schedules | Unspecified | **Yes** |
+| Action log, temperature chart and backyard weather | Unspecified | **Yes** |
+| Extensible | Closed manufacturer software | **Yes**, open source |
+| Installation | Board and wiring fitted inside the stove | The board emulates the remote and requires no work inside the stove |
 
-« Non annoncé » : ni MCZ ni les revendeurs ne décrivent ces fonctions pour ce kit ; ils indiquent seulement le pilotage à distance depuis une application.
+“Unspecified” means MCZ and its retailers advertise app-based remote control and give no details about these features for this kit.
 
-## Un tutoriel complet
+## Complete build tutorial
 
-Ce dépôt est un **tutoriel de zéro** : il part de la télécommande d'origine, on **capture ses trames radio**, on les **décode**, puis on construit et on installe le firmware. À la fin, vous avez le même résultat que moi, avec **votre** poêle et **votre** télécommande.
+Start with the original remote, **capture and decode its RF frames**, then build and install the firmware. The goal is to reproduce my setup using **your** stove and remote.
 
-| Écran de la carte | Application sur téléphone | Onglet Extérieur |
+| CrowPanel touchscreen | Phone app | Outdoor tab |
 |---|---|---|
-| <img src="docs/photos-ecran/25-ecran-accueil.jpg" width="330" alt="Écran de la carte, page Accueil"> | <img src="docs/photos-web/poele-telephone-clair.png" width="230" alt="Application, onglet Poêle"> | <img src="docs/photos-web/exterieur-telephone-clair.png" width="230" alt="Onglet Extérieur"> |
+| <img src="docs/photos-ecran/25-ecran-accueil.jpg" width="330" alt="CrowPanel home screen"> | <img src="docs/photos-web/poele-telephone-clair.png" width="230" alt="Phone app stove tab"> | <img src="docs/photos-web/exterieur-telephone-clair.png" width="230" alt="Outdoor weather tab"> |
 
-## Ce que ça fait
+## Features
 
-### Piloter le poêle
-- **Marche / arrêt**, **flamme** de 1 à 5, **3 ventilateurs** (0 à 5 ou AUTO, qui suit la flamme).
-- Modes **MAN** (je choisis la flamme), **AUTO** (je choisis la température), **ECO** (comme AUTO, mais le poêle s'arrête quand la consigne est tenue 20 minutes et se rallume 2 °C plus bas).
-- **NO AIR** (la lune) : flamme à 1 et ventilateurs coupés au bout de 5 minutes, pour dormir au calme.
-- **SLEEP** : une heure d'extinction, par pas de 10 minutes.
-- **Thermostat dans la carte** : les règles AUTO et ECO de la télécommande d'origine, reproduites à l'identique. Sans mesure récente de la sonde, il ne modifie plus la puissance (elle reste à son dernier niveau).
-- Ordres envoyés par radio avec un minutage exact (périphérique RMT de la puce) : le poêle bipe à chaque ordre, comme avec sa télécommande.
-- **Pas d'ordre de marche ou d'arrêt au redémarrage** : la carte ne rallume jamais le poêle parce qu'elle vient de redémarrer ; en AUTO et ECO, le thermostat reprend simplement son réglage, sans bip.
+### Stove control
 
-### Programmes de la semaine
-- Plusieurs programmes : jours, heure de début et de fin (la fin peut passer minuit), mode, consigne ou flamme, ventilateurs.
-- **Exécutés par la carte elle-même** : ni serveur, ni internet, ni téléphone nécessaire.
-- Modifiables **depuis l'écran ou depuis le web** (la même liste des deux côtés) ; un programme peut être décoché sans être effacé.
+- **Power on/off**, **flame** levels 1–5 and **three fans** (levels 0–5 or AUTO, which follows the flame).
+- **MAN** lets you set the flame level. **AUTO** lets you set the temperature. **ECO** works like AUTO and shuts the stove down after 20 minutes at the setpoint, then restarts it 2 °C below the setpoint.
+- **NO AIR** (moon icon) sets flame level 1 and stops the fans after five minutes for quieter operation overnight.
+- **SLEEP** sets a shutdown time in 10-minute increments.
+- The **on-board thermostat** reproduces the original remote’s AUTO and ECO rules. Without a recent sensor reading, it holds the last power level.
+- The ESP32’s RMT peripheral transmits precisely timed RF commands. The stove beeps as it does with its original remote.
+- A restart sends **no power-on or power-off command**. In AUTO and ECO, the thermostat resumes its settings silently.
 
-### Température et humidité
-- Sonde **DHT22** : température et humidité de la pièce, valeurs aberrantes écartées (médiane des 5 dernières mesures).
-- **Correction de la sonde** réglable (− et + par 0,1 °C), gardée après un redémarrage.
-- **Sonde relancée toute seule** si elle se fige : la carte lui coupe le courant 3 secondes.
-- **Courbe de température** (pièce, extérieur, consigne) sur 6 h, 24 h ou 7 jours, sur l'écran et sur le web.
+### Weekly schedules
 
-### L'écran tactile 7"
-- Cinq pages : **Accueil** (tableau de bord), **Poêle** (la télécommande), **Programmes**, **Extérieur**, **Réglages**.
-- **Barre d'état** en haut : « Poêle allumé, AUTO, flamme 1 ».
-- **Luminosité** de 100 % à 1 %, et **luminosité de nuit** séparée.
-- **Veille** : retour à l'accueil après un délai réglable ; **écran noir** la nuit (ou aussi le jour). Un toucher le rallume pour 10 s, 30 s ou 1 min, et ce premier toucher ne déclenche aucun ordre.
-- **Bip des touches** activable.
-- **Historique** des actions, filtrable (Principal, Réglages, Diag, Tout).
-- **Aide** intégrée : les modes expliqués et les **codes d'alarme du poêle** (A01 à A14, SER).
-- Image stable : ni scintillement, ni décalage.
+- Set up multiple schedules with days, start and stop times (including overnight), mode, setpoint or flame level, and fan settings.
+- The board **runs schedules locally**, without a server, internet connection or phone.
+- Edit the same schedules from the screen or web app, and disable a schedule without deleting it.
 
-### L'application web (téléphone, tablette, PC)
-- Servie par la carte elle-même : onglets **Poêle**, **Programmes**, **Extérieur**, **Réglages**, **Aide**.
-- **Installable** sur l'écran d'accueil du téléphone (icône de la flamme, plein écran).
-- **Accessible depuis l'extérieur** de la maison, de façon sécurisée (HTTPS et mot de passe, à travers un reverse proxy), sans mot de passe à la maison.
-- **Thème** automatique, clair ou sombre.
-- **Journal** avec *qui* a fait quoi (« Écran », le nom du téléphone, « Programme », « Thermostat »).
-- **Sauvegarde et restauration** des réglages et des programmes dans un fichier.
+### Temperature and humidity
 
-### Extérieur (complément facultatif)
-- L'onglet Extérieur affiche les données de **ma station météo du jardin**, un autre de mes projets : [raspberry-pi-station-meteo](https://github.com/jpparein/raspberry-pi-station-meteo) (Raspberry Pi et capteurs).
-- Météo du moment, humidité, pression, **qualité de l'air**, lever et coucher du soleil, **UV**, prévisions **heure par heure** et sur **7 jours**.
-- Sans cette station (ou une API au même format, chapitre 9), l'onglet reste vide et tout le reste fonctionne.
+- The **DHT22** measures indoor temperature and humidity. The firmware filters outliers using the median of the last five readings.
+- **Temperature offset** in 0.1 °C steps, retained after restart.
+- **Automatic sensor reset** on a freeze, by cutting power for three seconds.
+- **Temperature chart** for indoor temperature, outdoor temperature and setpoint over six hours, 24 hours or seven days, on the screen and web app.
 
-### Fiabilité et entretien
-- Connexion au Wi-Fi **sans toucher au code** (réseau « MCZ-Poele » et page de réglage).
-- **Reprise automatique du Wi-Fi**, **chien de garde**, heure réglée par internet et gardée par la pile de la carte.
-- Mise à jour du programme **par Wi-Fi** (OTA), protégée par mot de passe.
-- Réglages, programmes, journal et courbe **conservés après un redémarrage**.
-- Page **Diagnostic** : version, mémoire libre, température de la puce, nombre de démarrages et cause du dernier, signal Wi-Fi.
+### 7-inch touchscreen
 
-Le **protocole radio** de ces poêles n'était documenté nulle part : il est décrit en détail dans [docs/PROTOCOLE.md](docs/PROTOCOLE.md).
+- Five pages: **Accueil** (Home dashboard), **Poêle** (Stove remote), **Programmes** (Schedules), **Extérieur** (Outdoor) and **Réglages** (Settings).
+- **Status bar** with messages such as “Poêle allumé, AUTO, flamme 1” (Stove on, AUTO, flame 1).
+- Brightness from **100% to 1%**, with a separate night setting.
+- **Idle behavior** returns to Home after an adjustable delay. The screen can turn off at night or during the day as well. A tap wakes it for 10 seconds, 30 seconds or one minute and sends no command.
+- Optional **key beep**.
+- **Action history** with filters for main events, settings, diagnostics or all.
+- Built-in help explains the modes and **stove alarm codes** A01–A14 and SER.
+- Stable picture without flicker or shifting.
 
-## Le tutoriel, dans l'ordre
+### Web app for phones, tablets and PCs
 
-| # | Chapitre | Vous y faites… |
+- Served by the board, with Stove, Schedules, Outdoor, Settings and Help tabs.
+- **Installable** on a phone’s home screen with a flame icon and full-screen display.
+- **Remote access away from home** through a reverse proxy with HTTPS and a password. Home access needs no password.
+- Automatic, light or dark **theme**.
+- **Action log** shows who did what: touchscreen, phone name, schedule or thermostat.
+- **Back up and restore** settings and schedules using a file.
+
+### Optional outdoor weather
+
+- The Outdoor tab displays data from my backyard weather station, [raspberry-pi-station-meteo](https://github.com/jpparein/raspberry-pi-station-meteo), built with a Raspberry Pi and sensors.
+- Current conditions, humidity, pressure, **air quality**, sunrise and sunset, **UV**, **hourly** and **seven-day** forecasts.
+- Without that station or an API in the same format (chapter 9), the tab is empty and the rest of the controller works normally.
+
+### Reliability and maintenance
+
+- Configure Wi-Fi **without editing code** using the “MCZ-Poele” network and setup page.
+- Automatic Wi-Fi reconnection, watchdog, and internet time synchronization with battery backup.
+- Password-protected **over-the-air firmware updates**.
+- Settings, schedules, event log and chart survive a restart.
+- **Diagnostics** show firmware version, free memory, chip temperature, boot count, last reset reason and Wi-Fi signal strength.
+
+The [MCZ MAX LCD RF protocol reference](docs/PROTOCOLE.en.md) documents a protocol we had not found documented elsewhere.
+
+## Tutorial chapters
+
+| # | Chapter | What you will do |
 |---|---|---|
-| 0 | [Avant de commencer](docs/00-avant-de-commencer.md) | comprendre le principe, la sécurité, le temps nécessaire |
-| 1 | [Matériel](docs/01-materiel.md) | acheter la liste, vérifier ce qu'on reçoit |
-| 2 | [Câblage](docs/02-cablage.md) | souder/brancher le CC1101 et la sonde |
-| 3 | [Installer les outils](docs/03-outils-et-compilation.md) | Arduino CLI, bibliothèques, le réglage qui supprime le scintillement |
-| 4 | [Capturer les trames](docs/04-capturer-les-trames.md) | trouver la fréquence, enregistrer **votre** télécommande |
-| 5 | [Décoder et vérifier](docs/05-decoder-et-verifier.md) | lire l'adresse, vérifier les tables de contrôle |
-| 6 | [Le firmware](docs/06-firmware.md) | régler, compiler, envoyer, connecter au Wi-Fi |
-| 7 | [Premières émissions](docs/07-premieres-emissions.md) | piloter le poêle, une fonction à la fois |
-| 8 | [Utiliser au quotidien](docs/08-utilisation.md) | écran, application web, programmes, mises à jour |
-| 9 | [Pour aller plus loin](docs/09-aller-plus-loin.md) | météo, sauvegarde, modifier l'interface |
-| 10 | [Dépannage](docs/10-depannage.md) | quand ça ne marche pas |
-| 11 | [Les fonctions du logiciel](docs/11-fonctions-logicielles.md) | comprendre le firmware en détail : radio, thermostat, programmes, journal, courbe, API web, mémoire |
-| 12 | [Le résultat final](docs/12-resultat-final.md) | voir l'installation terminée : photos au mur, application, coût et temps |
+| 0 | [Before you start](docs/00-avant-de-commencer.en.md) | Understand the design, safety and time required |
+| 1 | [Hardware](docs/01-materiel.en.md) | Buy the parts and check what arrives |
+| 2 | [Wiring](docs/02-cablage.en.md) | Solder or connect the CC1101 and sensor |
+| 3 | [Tools and compilation](docs/03-outils-et-compilation.en.md) | Install Arduino CLI and libraries, and apply the flicker fix |
+| 4 | [Capture RF frames](docs/04-capturer-les-trames.en.md) | Find the frequency and record **your** remote |
+| 5 | [Decode and verify](docs/05-decoder-et-verifier.en.md) | Read the remote address and verify the check tables |
+| 6 | [Firmware setup](docs/06-firmware.en.md) | Configure, compile, upload and connect to Wi-Fi |
+| 7 | [First transmissions](docs/07-premieres-emissions.en.md) | Test one stove function at a time |
+| 8 | [Everyday use](docs/08-utilisation.en.md) | Use the screen, app, schedules and updates |
+| 9 | [Further customization](docs/09-aller-plus-loin.en.md) | Add weather, back up settings and change the interface |
+| 10 | [Troubleshooting](docs/10-depannage.en.md) | Find out what to check when something goes wrong |
+| 11 | [Software internals](docs/11-fonctions-logicielles.en.md) | Explore the RF, thermostat, schedules, log, chart, API and memory |
+| 12 | [Finished installation](docs/12-resultat-final.en.md) | See wall and app photos, cost and timing |
 
-Pour la théorie de la méthode : [docs/PROTOCOLE.md](docs/PROTOCOLE.md) (les trames) et [docs/PIEGES.md](docs/PIEGES.md) (les pièges rencontrés : radio, protocole, écran, réseau).
+For the technical background, see the [protocol reference](docs/PROTOCOLE.en.md) and [lessons learned](docs/PIEGES.en.md) on radio, protocol, display and networking.
 
-## Contenu du dépôt
+## Repository layout
 
-| Dossier | Contenu |
+| Directory | Contents |
 |---|---|
-| `firmware/capture_trames/` | **outil d'écoute** : balaye la fréquence, enregistre et décode votre télécommande (n'émet jamais) |
-| `firmware/interface_v2/` | le **firmware complet** : écran, radio, thermostat, programmes, serveur web |
-| `firmware/lv_conf.h` | réglages de la bibliothèque graphique LVGL |
-| `firmware/test_minimal/`, `test_ecran/` | deux petits programmes pour vérifier la carte avant le gros |
-| `analyse/` | scripts Python : décodage des captures, test de linéarité, génération des tables de contrôle |
-| `outils/` | enregistreur du port série, compression de la page web |
-| `docs/` | tutoriel, protocole, photos, captures brutes d'exemple |
+| `firmware/capture_trames/` | Receive-only tool to sweep frequencies, record and decode the remote |
+| `firmware/interface_v2/` | Complete firmware with touchscreen, radio, thermostat, schedules and web server |
+| `firmware/lv_conf.h` | LVGL graphics library configuration |
+| `firmware/test_minimal/`, `test_ecran/` | Two small sketches to check the board before installing the firmware |
+| `analyse/` | Python scripts for capture decoding, linearity testing and check-table generation |
+| `outils/` | Serial logging and web page compression tools |
+| `docs/` | Tutorial, protocol, photos and example raw captures |
 
-## Statut honnête
+## Testing status
 
-- Validé en réel sur **un** poêle MCZ Musa Comfort Air 2.0 (le mien) : émission, modes AUTO/ECO/NO AIR, programmes.
-- La compatibilité avec d'autres modèles ou d'autres générations de télécommande est **non testée** : le chapitre 5 explique comment la vérifier avant d'émettre quoi que ce soit.
-- L'outil de capture (`firmware/capture_trames`) est une reprise de la méthode de la première version (ESP32 classique) : il compile pour la CrowPanel, mais son **premier essai réel avec la carte est à confirmer** par la première personne qui suit ce tuto (voir [docs/10-depannage.md](docs/10-depannage.md)).
+- RF transmission, AUTO, ECO, NO AIR and schedules were tested on **one MCZ Musa Comfort Air 2.0**, my own stove.
+- Compatibility with other models or remote generations has yet to be tested. Chapter 5 explains how to check yours before transmitting.
+- The capture tool (`firmware/capture_trames`) adapts the method from the original ESP32 version. It compiles for the CrowPanel and its **first real capture on the board is still to be confirmed**. See [troubleshooting](docs/10-depannage.en.md).
 
-## Avertissement
+## Safety notice
 
-Un poêle est un appareil de chauffage. Faites chaque premier essai **en étant présent**, une fonction à la fois, et ne laissez jamais un automatisme allumer le poêle sans surveillance tant qu'il n'est pas éprouvé. Projet personnel de rétro-ingénierie sur du matériel qui m'appartient, sans lien avec le fabricant MCZ ; « MCZ », « Musa », « Club » et « MAX LCD » sont des noms de leurs propriétaires, cités uniquement pour désigner le matériel compatible. Aucune garantie : vous l'utilisez à vos risques.
+A pellet stove is a heating appliance. **Be present** for each initial test, test one function at a time, and do not let an automation start the stove unattended until thoroughly tested. This is a personal reverse-engineering project on my own equipment, unaffiliated with MCZ. “MCZ”, “Musa”, “Club” and “MAX LCD” belong to their respective owners and identify compatible equipment. There is no warranty. Use at your own risk.
 
-## Comment ce projet a été fait
+## How I made this project
 
-C'est mon projet, sur mon poêle et mon matériel : j'ai choisi les fonctions et l'architecture, fait les captures radio, les essais sur le poêle et **toutes les validations en réel**.
+This is my project, on my stove and hardware. I chose the features and architecture, recorded the RF captures, tested on the stove and performed **all real-world validation**.
 
-Pour gagner du temps sur certaines tâches, je me suis fait aider par Claude Code (l'assistant d'IA d'Anthropic).
+I used Claude Code (Anthropic’s AI assistant) to help with some tasks.
 
-La première version (ESP32 classique + Raspberry Pi) reste disponible dans le dépôt [mcz-musa-esp32-telecommande](https://github.com/jpparein/mcz-musa-esp32-telecommande).
+The [first version](https://github.com/jpparein/mcz-musa-esp32-telecommande), with a standard ESP32 and Raspberry Pi, is still available.
 
-## Licences
+## Licenses
 
-- Code (`firmware/`, `analyse/`, `outils/`) : **MIT**, voir [LICENSE](LICENSE).
-- Documentation et photos (`docs/`, ce README) : **CC BY 4.0**, voir [LICENSE-DOCS.md](LICENSE-DOCS.md).
+- Code (`firmware/`, `analyse/`, `outils/`) is under the **MIT** license. See [LICENSE](LICENSE).
+- Documentation and photos (`docs/` and this README) are under **CC BY 4.0**. See [LICENSE-DOCS.en.md](LICENSE-DOCS.en.md).
 
-Merci de me citer : **Jean-Philippe PAREIN** (GitHub : jpparein), avec un lien vers ce dépôt.
+Please credit **Jean-Philippe PAREIN** (GitHub: jpparein) and link to this repository.

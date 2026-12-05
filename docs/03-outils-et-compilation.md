@@ -1,5 +1,7 @@
 # 3. Installer les outils et compiler
 
+[![🇬🇧 English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-2456A6?style=for-the-badge)](03-outils-et-compilation.en.md) [![🇫🇷 Français](https://img.shields.io/badge/%F0%9F%87%AB%F0%9F%87%B7%20Fran%C3%A7ais-41644A?style=for-the-badge)](03-outils-et-compilation.md)
+
 Tout est en **ligne de commande** avec Arduino CLI : c'est reproductible et ça évite les mauvaises surprises de versions. (Testé sous Windows 11. Sous Linux ou macOS, les commandes sont les mêmes, seuls les chemins changent.)
 
 > **Versions imposées** : ne mettez pas à jour ces trois éléments sans raison. Ce sont celles avec lesquelles tout a été validé.

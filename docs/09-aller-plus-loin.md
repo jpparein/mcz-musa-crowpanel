@@ -1,5 +1,7 @@
 # 9. Pour aller plus loin
 
+[![🇬🇧 English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-2456A6?style=for-the-badge)](09-aller-plus-loin.en.md) [![🇫🇷 Français](https://img.shields.io/badge/%F0%9F%87%AB%F0%9F%87%B7%20Fran%C3%A7ais-41644A?style=for-the-badge)](09-aller-plus-loin.md)
+
 ## L'onglet Extérieur (facultatif)
 
 L'onglet Extérieur est un **complément** : il affiche les données de ma station météo du jardin, un autre de mes projets, publié ici : [raspberry-pi-station-meteo](https://github.com/jpparein/raspberry-pi-station-meteo) (Raspberry Pi et capteurs). Si vous l'installez, la carte la lit directement ; sinon, n'importe quelle API au même format convient (voir le tableau ci-dessous). Pour l'activer, dans `secrets.h` :

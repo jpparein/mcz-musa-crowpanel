@@ -1,5 +1,7 @@
 # 4. Capturer les trames de votre télécommande
 
+[![🇬🇧 English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-2456A6?style=for-the-badge)](04-capturer-les-trames.en.md) [![🇫🇷 Français](https://img.shields.io/badge/%F0%9F%87%AB%F0%9F%87%B7%20Fran%C3%A7ais-41644A?style=for-the-badge)](04-capturer-les-trames.md)
+
 But : enregistrer ce que **votre** télécommande envoie, trouver son **adresse** et collecter de quoi vérifier les règles de calcul des trames.
 
 On utilise pour cela `firmware/capture_trames`. Ce programme **n'émet jamais rien** : il écoute et affiche.

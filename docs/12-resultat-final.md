@@ -1,5 +1,7 @@
 # 12. Le résultat final
 
+[![🇬🇧 English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-2456A6?style=for-the-badge)](12-resultat-final.en.md) [![🇫🇷 Français](https://img.shields.io/badge/%F0%9F%87%AB%F0%9F%87%B7%20Fran%C3%A7ais-41644A?style=for-the-badge)](12-resultat-final.md)
+
 Voici mon installation, une fois tout terminé : la carte au mur de mon salon, l'écran tactile qui pilote le poêle, et l'application sur nos téléphones.
 
 ## Au mur
@@ -54,4 +56,4 @@ Sans ce firmware, il faudrait compter bien plus : l'écran de la CrowPanel m'a d
 - Le **journal** dit qui a fait quoi, et quand.
 - L'écran **s'éteint la nuit** et se rallume au toucher.
 
-Retour au [README](../README.md)
+Retour au [README](../README.fr.md)

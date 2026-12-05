@@ -1,5 +1,7 @@
 # 8. Utiliser au quotidien
 
+[![🇬🇧 English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-2456A6?style=for-the-badge)](08-utilisation.en.md) [![🇫🇷 Français](https://img.shields.io/badge/%F0%9F%87%AB%F0%9F%87%B7%20Fran%C3%A7ais-41644A?style=for-the-badge)](08-utilisation.md)
+
 Ce chapitre présente chaque page, **d'abord sur l'écran de la carte, puis dans l'application web**, avec ce qu'on y fait et ce qu'il faut savoir. Pour le fonctionnement interne, voir le [chapitre 11](11-fonctions-logicielles.md).
 
 ## 1. L'écran de la carte

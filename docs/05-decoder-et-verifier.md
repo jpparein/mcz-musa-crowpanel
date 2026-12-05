@@ -1,5 +1,7 @@
 # 5. Décoder et vérifier
 
+[![🇬🇧 English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-2456A6?style=for-the-badge)](05-decoder-et-verifier.en.md) [![🇫🇷 Français](https://img.shields.io/badge/%F0%9F%87%AB%F0%9F%87%B7%20Fran%C3%A7ais-41644A?style=for-the-badge)](05-decoder-et-verifier.md)
+
 Vous avez un `analyse/journal.txt` avec une trentaine de captures. Ce chapitre fait trois choses : (1) lire l'adresse, (2) décoder chaque capture, (3) **vérifier que les règles de calcul des trames du dépôt s'appliquent à votre poêle**. C'est la vérification qui vous évite d'envoyer au poêle des trames fausses.
 
 > Les scripts sont en Python 3 (aucune bibliothèque à installer). On les lance **depuis le dossier `analyse/`**, où se trouve `journal.txt`.
